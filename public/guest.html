@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order at your table</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+
+:root{--bg:#f6f1ea;--card:#fffdfa;--ink:#211c17;--mute:#7d7268;--line:#e4dacd;--brand:#241f1a;--on-brand:#f6f1ea;--accent:#c0a284;--ok:#2f7d4f;--warn:#9c6b14;--info:#2b6cb0;--shadow:0 2px 10px rgba(60,40,20,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#17130f;--card:#231d18;--ink:#f1e9df;--mute:#a79a8d;--line:#362d25;--brand:#e8ddce;--on-brand:#17130f;--accent:#c0a284;--ok:#6fcf97;--warn:#f2c14e;--info:#7db4f0;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;background:var(--brand);color:var(--on-brand)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn.ok{background:var(--ok);color:#fff}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.sheet{position:fixed;inset:0;background:rgba(20,10,5,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.sheet.open{display:flex}
+.sh{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:80;font-weight:500}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+
+
+/* landing */
+.hero{text-align:center;padding:48px 16px 24px}
+.hero h1{font-size:40px;color:var(--brand)}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:24px}
+.cards .card{padding:22px}
+.cards select{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);margin:12px 0}
+
+
+/* guest */
+.ghead{position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--line)}
+.ghead .row{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;max-width:720px;margin:0 auto}
+.ghead h2{font-size:22px;color:var(--brand)}
+.tbl{background:var(--brand);color:var(--on-brand);padding:6px 14px;border-radius:999px;font-weight:600;white-space:nowrap;flex:none}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;max-width:720px;margin:0 auto}
+.cats button{white-space:nowrap;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px}
+.sec h3{font-size:22px;margin:22px 0 10px}
+.item{display:flex;gap:12px;align-items:center;padding:14px;margin-bottom:10px;width:100%;text-align:left}
+.item .t{flex:1}
+.item .n{font-weight:600}
+.item .p{font-weight:600;color:var(--brand)}
+.item .plus{width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:22px;border:0}
+.item.out{opacity:.5;pointer-events:none}
+.og{margin:14px 0}.ogt{font-weight:600;margin-bottom:6px}.ogt small{font-weight:400;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px}
+.pill.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.pill small{opacity:.8}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:18px}
+.cartbar{position:fixed;left:12px;right:12px;bottom:12px;max-width:696px;margin:0 auto;display:none;justify-content:space-between;width:calc(100% - 24px);z-index:20;border-radius:16px;padding:16px 20px}
+.cartbar.show{display:flex}
+textarea.note{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);margin:10px 0;resize:vertical}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps{display:flex;gap:4px;margin:10px 0 4px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ok)}
+.myo{padding:14px;margin-top:14px}
+.thanks{padding:18px;margin-top:14px;text-align:center}
+
+
+/* owner */
+.ohead{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.ohead .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;max-width:1100px;margin:0 auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:10px;font-weight:600;color:var(--mute)}
+.tabs button.on{background:var(--brand);color:var(--on-brand)}
+.board{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:1100px;margin:0 auto;padding:16px}
+.col h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between}
+.ord{padding:14px;margin-bottom:12px}
+.ord .top{display:flex;justify-content:space-between;align-items:baseline}
+.ord .tb{font-family:Fraunces,serif;font-size:26px;font-weight:700}
+.ord ul{margin:8px 0;padding-left:18px}
+.ord li small{color:var(--mute)}
+.ord .nt{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;margin:8px 0}
+.ord .btn{width:100%;margin-top:8px}
+.s-new{border-left:5px solid var(--info)}.s-preparing{border-left:5px solid var(--warn)}.s-ready{border-left:5px solid var(--ok)}
+.tgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));max-width:1100px;margin:0 auto;padding:16px}
+.tcell{padding:14px;text-align:center}
+.tcell .num{font-family:Fraunces,serif;font-size:32px;font-weight:700}
+.tcell .st{font-size:13px;font-weight:600;margin:4px 0 10px}
+.free{color:var(--ok)}.busy{color:var(--warn)}.wait{color:var(--info)}
+.qgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-top:14px}
+.qcard{padding:14px;text-align:center}
+.qcard svg{width:100%;height:auto;background:#fff;border-radius:8px}
+.qcard h3{font-size:20px;margin-top:8px}
+.qcard div.u{word-break:break-all;font-size:11px;color:var(--mute)}
+.qin{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:8px}
+.empty{color:var(--mute);text-align:center;padding:24px 8px;border:1.5px dashed var(--line);border-radius:14px}
+.gate{max-width:340px;margin:80px auto;padding:24px;text-align:center}
+.gate input{width:100%;padding:12px;margin:12px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);text-align:center;font-size:20px;letter-spacing:.3em}
+
+.brandmark{display:flex;align-items:center;gap:10px}
+.brandmark img{width:42px;height:42px;border-radius:50%;flex:none}
+.brandmark .nm{line-height:1.1;min-width:0}
+.brandmark h2{font-size:21px}
+@media(max-width:440px){.ghead .brandmark .tag{display:none}.brandmark img{width:36px;height:36px}.brandmark h2{font-size:19px}}
+.brandmark .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+
+</style>
+</head>
+<body>
+<div id="app"><div style="padding:80px 16px;text-align:center"><img src="/logo.png" alt="Doza Coffee" width="140" height="140"><p class="mute">Opening the menu...</p></div></div>
+<div id="sheet" class="sheet" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
+const app=$('#app'),sheet=$('#sheet');
+const token=location.pathname.split('/').filter(Boolean).pop();
+let MENU=[],CUR='',SHOP='',TAG='',CATS=[],soldOut=[],table=0,orders=[],cart=[],gNote='',hadOpen=false;
+let CURAFTER=false,LOCALE='en-US';
+const fmt=n=>{const s=Number(n).toLocaleString(LOCALE);return CURAFTER?s+'\u00a0'+CUR:CUR+s};
+const STATUS={new:'Received',preparing:'Being prepared',ready:'Ready - coming to your table',served:'Served - enjoy!'};
+const ORDER=['new','preparing','ready','served'];
+
+async function api(url,body){
+ const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+ let d={};try{d=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error(d.error||'Request failed');e.status=r.status;throw e}
+ return d;
+}
+function fail(msg){app.innerHTML=`<div style="padding:70px 20px;text-align:center"><img src="/logo.png" alt="" width="120" height="120"><h2>Oops</h2><p class="mute">${esc(msg)}</p></div>`}
+async function poll(){const d=await api('/api/table/'+encodeURIComponent(token));table=d.table;orders=d.orders;soldOut=d.soldOut}
+async function boot(){
+ try{const m=await api('/api/menu');MENU=m.items;CUR=m.currency;SHOP=m.shop;TAG=m.tagline||'';CURAFTER=!!m.currencyAfter;LOCALE=m.locale||'en-US';CATS=[...new Set(MENU.map(i=>i.cat))]}
+ catch(e){return fail('Could not load the menu. Please ask the staff for help.')}
+ try{await poll()}catch(e){return fail(e.status===404?'This QR code is not valid. Please ask the staff for help.':'Could not connect. Check your internet and reload.')}
+ document.title=SHOP+' - Table '+table;
+ build();
+ setInterval(()=>poll().then(refresh).catch(()=>{}),4000);
+}
+function build(){
+ app.innerHTML=`<div class="ghead"><div class="row"><div class="brandmark"><img src="/logo.png" alt=""><div class="nm"><h2>${esc(SHOP)}</h2><div class="tag">${esc(TAG)}</div></div></div><span class="tbl">Table ${table}</span></div>
+  <div class="cats">${CATS.map((c,i)=>`<button data-c="${i}">${esc(c)}</button>`).join('')}</div></div>
+  <div class="wrap" style="padding-bottom:110px"><div id="myo"></div><div id="menu"></div></div>
+  <button class="cartbar card btn" id="cartbar"></button>`;
+ $('.cats').onclick=e=>{const c=e.target.dataset.c;if(c!==undefined){const el=document.getElementById('sec-'+c);el&&el.scrollIntoView({behavior:'smooth',block:'start'})}};
+ $('#menu').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openItem(b.dataset.i)};
+ $('#cartbar').onclick=openCart;
+ refresh();
+}
+function refresh(){renderMenu();renderMine();renderBar()}
+function renderMenu(){
+ $('#menu').innerHTML=CATS.map((c,ci)=>`<div class="sec" id="sec-${ci}" style="scroll-margin-top:110px"><h3>${esc(c)}</h3>${MENU.filter(m=>m.cat===c).map(m=>{
+  const out=soldOut.includes(m.id);
+  return `<button class="item card${out?' out':''}" data-i="${esc(m.id)}"><div class="t"><div class="n">${esc(m.name)}${out?' <span class="badge">Sold out</span>':''}</div><div class="small mute">${esc(m.desc)}</div></div><div class="p">${fmt(m.price)}</div><span class="plus">+</span></button>`}).join('')}</div>`).join('');
+}
+function renderMine(){
+ const el=$('#myo'),mine=[...orders].sort((a,b)=>a.createdAt-b.createdAt);
+ if(mine.length)hadOpen=true;
+ if(!mine.length&&hadOpen){
+  el.innerHTML=`<div class="card thanks"><h3>Thank you!</h3><p class="mute">This table has been closed. We hope to see you again.</p><button class="btn" id="again">Order again</button></div>`;
+  $('#again').onclick=()=>{hadOpen=false;renderMine()};return;
+ }
+ el.innerHTML=mine.map(o=>{const k=ORDER.indexOf(o.status);
+  return `<div class="card myo"><div style="display:flex;justify-content:space-between"><b>Your order, ${hhmm(o.createdAt)}</b><span class="mute small">${fmt(o.total)}</span></div>
+  <div class="steps">${ORDER.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div><div style="font-weight:600">${esc(STATUS[o.status]||o.status)}</div>
+  <div class="small mute">${o.items.map(i=>esc(i.qty+'x '+i.name)).join(', ')}</div></div>`}).join('');
+}
+const cartCount=()=>cart.reduce((s,l)=>s+l.qty,0),cartTotal=()=>cart.reduce((s,l)=>s+l.qty*l.unit,0);
+function renderBar(){const b=$('#cartbar');if(!b)return;b.classList.toggle('show',cart.length>0);b.innerHTML=`<span>View order, ${cartCount()} item${cartCount()>1?'s':''}</span><span>${fmt(cartTotal())}</span>`}
+function closeSheet(){sheet.classList.remove('open');sheet.innerHTML=''}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+function openItem(id){
+ const it=MENU.find(m=>m.id===id);if(!it)return;
+ const sel=it.opts.map(o=>o.t==='single'?[0]:[]);let qty=1;
+ const unit=()=>it.price+it.opts.reduce((s,o,i)=>s+sel[i].reduce((a,j)=>a+o.c[j][1],0),0);
+ sheet.innerHTML=`<div class="sh"><div style="display:flex;justify-content:space-between;gap:10px"><div><h3>${esc(it.name)}</h3><div class="small mute">${esc(it.desc)}</div></div><button class="btn ghost sm" id="x">Close</button></div>
+ ${it.opts.map((o,i)=>`<div class="og"><div class="ogt">${esc(o.n)}${o.t==='multi'?' <small>optional</small>':''}</div><div class="pills">${o.c.map((c,j)=>`<button class="pill${sel[i].includes(j)?' on':''}" data-o="${i}" data-c="${j}">${esc(c[0])}${c[1]?` <small>+${fmt(c[1])}</small>`:''}</button>`).join('')}</div></div>`).join('')}
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><div class="qty"><button id="m">-</button><b id="q">1</b><button id="p">+</button></div><button class="btn" id="add"></button></div></div>`;
+ sheet.classList.add('open');
+ const sh=$('.sh',sheet),upd=()=>{$('#q',sh).textContent=qty;$('#add',sh).textContent='Add to order, '+fmt(unit()*qty)};upd();
+ $('#x',sh).onclick=closeSheet;
+ $('#m',sh).onclick=()=>{qty=Math.max(1,qty-1);upd()};$('#p',sh).onclick=()=>{qty=Math.min(20,qty+1);upd()};
+ sh.addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;
+  const i=+b.dataset.o,j=+b.dataset.c,o=it.opts[i];
+  if(o.t==='single')sel[i]=[j];else sel[i]=sel[i].includes(j)?sel[i].filter(x=>x!==j):[...sel[i],j];
+  sh.querySelectorAll(`.pill[data-o="${i}"]`).forEach(p=>p.classList.toggle('on',sel[i].includes(+p.dataset.c)));upd()});
+ $('#add',sh).onclick=()=>{
+  const opts=it.opts.map((o,i)=>sel[i].map(j=>o.c[j][0]).join(', ')).filter(Boolean).join(' / ');
+  const key=it.id+'|'+JSON.stringify(sel),ex=cart.find(l=>l.key===key);
+  if(ex)ex.qty+=qty;else cart.push({key,id:it.id,name:it.name,opts,sel:sel.map(a=>[...a]),qty,unit:unit()});
+  closeSheet();renderBar();toast('Added to your order');
+ };
+}
+function openCart(){
+ const draw=()=>{
+  if(!cart.length){closeSheet();renderBar();return}
+  sheet.innerHTML=`<div class="sh"><div style="display:flex;justify-content:space-between"><h3>Your order</h3><button class="btn ghost sm" id="x">Close</button></div>
+  ${cart.map((l,i)=>`<div class="line"><div><b>${esc(l.name)}</b><div class="small mute">${esc(l.opts)}</div></div><div style="text-align:right"><div class="qty"><button data-d="-1" data-i="${i}">-</button><b>${l.qty}</b><button data-d="1" data-i="${i}">+</button></div><div class="small mute">${fmt(l.qty*l.unit)}</div></div></div>`).join('')}
+  <textarea class="note" id="nt" rows="2" maxlength="300" placeholder="Anything we should know? (allergies, ...)">${esc(gNote)}</textarea>
+  <div style="display:flex;justify-content:space-between;font-weight:600;font-size:18px;margin-bottom:12px"><span>Total</span><span>${fmt(cartTotal())}</span></div>
+  <button class="btn" id="ok" style="width:100%">Confirm and send to the bar</button></div>`;
+  sheet.classList.add('open');
+  const sh=$('.sh',sheet);
+  $('#x',sh).onclick=closeSheet;
+  $('#nt',sh).oninput=e=>{gNote=e.target.value};
+  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const l=cart[+b.dataset.i];l.qty=Math.min(20,l.qty+(+b.dataset.d));if(l.qty<1)cart.splice(+b.dataset.i,1);renderBar();draw()});
+  $('#ok',sh).onclick=async e=>{
+   e.target.disabled=true;
+   try{
+    await api('/api/order',{token,items:cart.map(l=>({id:l.id,sel:l.sel,qty:l.qty})),note:gNote.trim()});
+    cart=[];gNote='';hadOpen=true;closeSheet();await poll().catch(()=>{});refresh();toast('Order sent! We are on it.');window.scrollTo({top:0,behavior:'smooth'});
+   }catch(err){e.target.disabled=false;toast(err.message||'Could not send the order. Please try again.')}
+  };
+ };draw();
+}
+boot();
+</script>
+</body>
+</html>

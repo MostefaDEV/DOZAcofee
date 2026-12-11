@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+
+:root{--bg:#f6f1ea;--card:#fffdfa;--ink:#211c17;--mute:#7d7268;--line:#e4dacd;--brand:#241f1a;--on-brand:#f6f1ea;--accent:#c0a284;--ok:#2f7d4f;--warn:#9c6b14;--info:#2b6cb0;--shadow:0 2px 10px rgba(60,40,20,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#17130f;--card:#231d18;--ink:#f1e9df;--mute:#a79a8d;--line:#362d25;--brand:#e8ddce;--on-brand:#17130f;--accent:#c0a284;--ok:#6fcf97;--warn:#f2c14e;--info:#7db4f0;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;background:var(--brand);color:var(--on-brand)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn.ok{background:var(--ok);color:#fff}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.sheet{position:fixed;inset:0;background:rgba(20,10,5,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.sheet.open{display:flex}
+.sh{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:80;font-weight:500}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+
+
+/* landing */
+.hero{text-align:center;padding:48px 16px 24px}
+.hero h1{font-size:40px;color:var(--brand)}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:24px}
+.cards .card{padding:22px}
+.cards select{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);margin:12px 0}
+
+
+/* guest */
+.ghead{position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--line)}
+.ghead .row{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;max-width:720px;margin:0 auto}
+.ghead h2{font-size:22px;color:var(--brand)}
+.tbl{background:var(--brand);color:var(--on-brand);padding:6px 14px;border-radius:999px;font-weight:600;white-space:nowrap;flex:none}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;max-width:720px;margin:0 auto}
+.cats button{white-space:nowrap;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px}
+.sec h3{font-size:22px;margin:22px 0 10px}
+.item{display:flex;gap:12px;align-items:center;padding:14px;margin-bottom:10px;width:100%;text-align:left}
+.item .t{flex:1}
+.item .n{font-weight:600}
+.item .p{font-weight:600;color:var(--brand)}
+.item .plus{width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:22px;border:0}
+.item.out{opacity:.5;pointer-events:none}
+.og{margin:14px 0}.ogt{font-weight:600;margin-bottom:6px}.ogt small{font-weight:400;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px}
+.pill.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.pill small{opacity:.8}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:18px}
+.cartbar{position:fixed;left:12px;right:12px;bottom:12px;max-width:696px;margin:0 auto;display:none;justify-content:space-between;width:calc(100% - 24px);z-index:20;border-radius:16px;padding:16px 20px}
+.cartbar.show{display:flex}
+textarea.note{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);margin:10px 0;resize:vertical}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps{display:flex;gap:4px;margin:10px 0 4px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--ok)}
+.myo{padding:14px;margin-top:14px}
+.thanks{padding:18px;margin-top:14px;text-align:center}
+
+
+/* owner */
+.ohead{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.ohead .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;max-width:1100px;margin:0 auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:10px;font-weight:600;color:var(--mute)}
+.tabs button.on{background:var(--brand);color:var(--on-brand)}
+.board{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:1100px;margin:0 auto;padding:16px}
+.col h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between}
+.ord{padding:14px;margin-bottom:12px}
+.ord .top{display:flex;justify-content:space-between;align-items:baseline}
+.ord .tb{font-family:Fraunces,serif;font-size:26px;font-weight:700}
+.ord ul{margin:8px 0;padding-left:18px}
+.ord li small{color:var(--mute)}
+.ord .nt{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;margin:8px 0}
+.ord .btn{width:100%;margin-top:8px}
+.s-new{border-left:5px solid var(--info)}.s-preparing{border-left:5px solid var(--warn)}.s-ready{border-left:5px solid var(--ok)}
+.tgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));max-width:1100px;margin:0 auto;padding:16px}
+.tcell{padding:14px;text-align:center}
+.tcell .num{font-family:Fraunces,serif;font-size:32px;font-weight:700}
+.tcell .st{font-size:13px;font-weight:600;margin:4px 0 10px}
+.free{color:var(--ok)}.busy{color:var(--warn)}.wait{color:var(--info)}
+.qgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-top:14px}
+.qcard{padding:14px;text-align:center}
+.qcard svg{width:100%;height:auto;background:#fff;border-radius:8px}
+.qcard h3{font-size:20px;margin-top:8px}
+.qcard div.u{word-break:break-all;font-size:11px;color:var(--mute)}
+.qin{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:8px}
+.empty{color:var(--mute);text-align:center;padding:24px 8px;border:1.5px dashed var(--line);border-radius:14px}
+.gate{max-width:340px;margin:80px auto;padding:24px;text-align:center}
+.gate input{width:100%;padding:12px;margin:12px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);text-align:center;font-size:20px;letter-spacing:.3em}
+
+.brandmark{display:flex;align-items:center;gap:10px}
+.brandmark img{width:42px;height:42px;border-radius:50%;flex:none}
+.brandmark .nm{line-height:1.1;min-width:0}
+.brandmark h2{font-size:21px}
+@media(max-width:440px){.ghead .brandmark .tag{display:none}.brandmark img{width:36px;height:36px}.brandmark h2{font-size:19px}}
+.brandmark .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+
+.login{max-width:340px;margin:80px auto;padding:24px;text-align:center}
+.login input{width:100%;padding:12px;margin:12px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.qlogo{width:74px;height:74px;display:block;margin:0 auto 6px}
+.qcard .sub{color:var(--mute);font-size:13px;margin:2px 0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.warnbox{background:var(--card);border:1.5px solid var(--warn);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+@media print{
+ @page{size:A4;margin:10mm}
+ body{background:#fff;color:#000}
+ .ohead,.noprint,.toast{display:none!important}
+ .wrap{max-width:none;padding:0}
+ .qgrid{display:block;font-size:0}
+ .qcard{display:inline-block;vertical-align:top;width:47%;margin:0 1.4% 8mm;padding:5mm;background:#fff;border:1px dashed #bbb;border-radius:4mm;box-shadow:none;break-inside:avoid;page-break-inside:avoid;font-size:12pt}
+ .qcard svg{width:52mm;height:52mm;margin:0 auto;display:block}
+ .qcard h3{font-size:20pt;color:#000;margin-top:3mm}
+ .qlogo{width:16mm;height:16mm;margin:0 auto 2mm}
+ .qcard .sub{font-size:9pt;color:#444}
+ .qcard .u{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'just now':m+' min ago'};
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
+const app=$('#app');
+let S=null,tab='orders',known=null,audio=null,es=null,base=location.origin,addrs=null;
+const fmt=n=>{const s=Number(n).toLocaleString(S.locale||'en-US');return S.currencyAfter?s+'\u00a0'+S.currency:S.currency+s};
+
+async function api(url,method,body){
+ const r=await fetch(url,{method:method||'GET',credentials:'same-origin',headers:{'X-Requested-With':'cafe',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ let d={};try{d=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error(d.error||'Request failed');e.status=r.status;throw e}
+ return d;
+}
+function beep(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=880;g.gain.setValueAtTime(.25,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.6);o.start();o.stop(audio.currentTime+.6)}catch(e){}}
+
+function showLogin(msg){
+ if(es){es.close();es=null}
+ app.innerHTML=`<div class="card login"><img src="/logo.png" alt="" width="96" height="96"><h2>Owner dashboard</h2><p class="mute small">Sign in to see and prepare orders.</p>
+  <form id="f"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" autofocus><button class="btn" style="width:100%">Sign in</button></form><p class="small" style="color:var(--warn)" id="m">${esc(msg||'')}</p></div>`;
+ $('#f').onsubmit=async e=>{e.preventDefault();
+  try{await api('/api/owner/login','POST',{password:$('#pw').value});try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}await load(true)}
+  catch(err){$('#m').textContent=err.message;$('#pw').value=''}};
+}
+async function load(first){
+ try{S=await api('/api/owner/state')}catch(e){if(e.status===401)return showLogin();return toast('Connection problem, retrying...')}
+ if(first||!$('#oc'))shell();
+ const fresh=known?S.orders.filter(o=>!known.has(o.id)&&o.status==='new'):[];
+ known=new Set(S.orders.map(o=>o.id));
+ if(fresh.length){beep();toast('New order: table '+fresh.map(o=>o.table).join(', '));document.title='('+fresh.length+') New order!'}
+ render(true);
+ if(!es){es=new EventSource('/api/owner/stream');es.onmessage=()=>load();es.onerror=()=>{}}
+}
+function shell(){
+ app.innerHTML=`<div class="ohead"><div class="row"><div class="brandmark"><img src="/logo.png" alt=""><div class="nm"><h2>${esc(S.shop)}</h2><div class="tag">Owner dashboard</div></div></div><div class="tabs" id="tabs"></div><button class="btn ghost sm" id="out">Sign out</button></div></div><div id="oc"></div>`;
+ $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render()}};
+ $('#oc').onclick=onClick;
+ $('#out').onclick=async()=>{try{await api('/api/owner/logout','POST',{})}catch(e){}known=null;showLogin()};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='Owner dashboard'});
+}
+const tableOrders=n=>S.orders.filter(o=>o.table===n);
+function render(dataTick){
+ const live=S.orders.filter(o=>o.status!=='served');
+ const nNew=live.filter(o=>o.status==='new').length;
+ $('#tabs').innerHTML=[['orders','Orders'+(nNew?` (${nNew})`:'')],['tables','Tables'],['qr','QR codes'],['menu','Menu']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+ const oc=$('#oc');
+ if(tab==='qr'){if(!dataTick||!$('#qg'))renderQR();return}
+ if(tab==='orders'){
+  const col=(s,title)=>{const l=live.filter(o=>o.status===s).sort((a,b)=>a.createdAt-b.createdAt);
+   const act={new:['preparing','Start preparing',''],preparing:['ready','Mark ready',''],ready:['served','Delivered to table','ok']}[s];
+   return `<div class="col"><h3>${title}<span class="badge">${l.length}</span></h3>${l.length?l.map(o=>`<div class="ord card s-${s}"><div class="top"><span class="tb">Table ${o.table}</span><span class="small mute">${hhmm(o.createdAt)} - ${ago(o.createdAt)}</span></div>
+    <ul>${o.items.map(i=>`<li><b>${i.qty}x ${esc(i.name)}</b>${i.opts?`<br><small>${esc(i.opts)}</small>`:''}</li>`).join('')}</ul>${o.note?`<div class="nt">Note: ${esc(o.note)}</div>`:''}
+    <div class="small mute">${fmt(o.total)}</div><button class="btn ${act[2]}" data-a="adv" data-id="${esc(o.id)}" data-to="${act[0]}">${act[1]}</button></div>`).join(''):'<div class="empty">Nothing here</div>'}</div>`};
+  oc.innerHTML=`<div class="board">${col('new','New')}${col('preparing','Preparing')}${col('ready','Ready')}</div>`;
+ }
+ if(tab==='tables'){
+  oc.innerHTML=`<div class="tgrid">${S.tables.map(({n})=>{
+   const os=tableOrders(n);let st='Free',cl='free',can=false;
+   if(os.length){
+    if(os.some(o=>o.status==='new')){st='New order';cl='wait'}
+    else if(os.some(o=>o.status==='preparing')){st='Preparing';cl='busy'}
+    else if(os.some(o=>o.status==='ready')){st='Ready to deliver';cl='busy'}
+    else{st='Served, waiting to clear';cl='wait';can=true}
+   }
+   return `<div class="tcell card"><div class="num">${n}</div><div class="st ${cl}">${st}</div>${os.length?`<div class="small mute">${os.length} order${os.length>1?'s':''} - ${fmt(os.reduce((s,o)=>s+o.total,0))}</div>
+   <button class="btn sm ok" style="margin-top:8px;width:100%" data-a="free" data-t="${n}" ${can?'':'disabled'}>Validate and free</button>`:''}</div>`}).join('')}</div>`;
+ }
+ if(tab==='menu'){
+  oc.innerHTML=`<div class="wrap"><p class="small mute">Mark items as sold out and guests will not be able to order them. To change names, prices or options, edit menu.json on the server.</p>${S.menu.map(m=>{const out=S.soldOut.includes(m.id);
+   return `<div class="card mrow"><div><b>${esc(m.name)}</b> <span class="small mute">${esc(m.cat)} - ${fmt(m.price)}</span></div><button class="btn sm ${out?'':'ghost'}" data-a="sold" data-id="${esc(m.id)}" data-out="${out?0:1}">${out?'Sold out - restore':'Available'}</button></div>`}).join('')}</div>`;
+ }
+}
+function renderQR(){
+ $('#oc').innerHTML=`<div class="wrap"><div class="noprint"><h3>Table QR codes</h3>
+  <p class="small mute">Each table has its own secret code. Guests scan it with their phone camera and land on that table's menu. The address below is what the codes point to, so it must be reachable from the guests' phones.</p>
+  <div id="warn"></div><input class="qin" id="base" value="${esc(base)}"><div class="chips" id="chips"></div>
+  <div style="display:flex;gap:10px;margin-top:6px"><button class="btn" id="pr">Print all QR codes</button></div></div>
+  <div class="qgrid" id="qg"></div></div>`;
+ $('#base').oninput=e=>{base=e.target.value.trim().replace(/\/+$/,'');drawQR()};
+ $('#pr').onclick=()=>window.print();
+ $('#chips').onclick=e=>{const u=e.target.dataset.u;if(u){base=u;$('#base').value=u;drawQR()}};
+ if(!addrs)api('/api/owner/info').then(d=>{addrs=d.addresses;chips()}).catch(()=>{});else chips();
+ drawQR();
+}
+function chips(){const c=$('#chips');if(!c)return;c.innerHTML=(addrs||[]).map(a=>`<button class="pill" data-u="${esc(a)}">Use ${esc(a)}</button>`).join('')+(location.origin!==base?`<button class="pill" data-u="${esc(location.origin)}">Use ${esc(location.origin)}</button>`:'')}
+let qrSeq=0;
+async function drawQR(){
+ const local=/^https?:\/\/(localhost|127\.|\[::1\])/.test(base);
+ const w=$('#warn');if(w)w.innerHTML=local?`<div class="warnbox">These codes point to <b>this computer only</b> (localhost). Phones can't open that. Pick your Wi-Fi address below, or your public website address if you host it online, before printing.</div>`:(base.startsWith('http://')&&!/^http:\/\/(\d|10\.|192\.168\.)/.test(base)?`<div class="warnbox">This address does not use https. Most phones will still open it, but a secure (https) address is better for a public site.</div>`:'');
+ const my=++qrSeq;let d;
+ try{d=await api('/api/owner/qr?base='+encodeURIComponent(base))}catch(e){if(my===qrSeq&&$('#qg'))$('#qg').innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}
+ if(my!==qrSeq||!$('#qg'))return;
+ $('#qg').innerHTML=d.codes.map(c=>`<div class="qcard card"><img class="qlogo" src="/logo.png" alt="">${c.svg}<h3>Table ${c.n}</h3><div class="sub">Scan with your phone camera to see the menu and order</div><div class="u">${esc(c.url)}</div><button class="btn ghost sm noprint" data-a="regen" data-t="${c.n}">New code for this table</button></div>`).join('');
+}
+async function onClick(e){
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const a=b.dataset.a;
+ try{
+  if(a==='regen'){if(!confirm('Make a new code for table '+b.dataset.t+'? The old printed code will stop working.'))return;b.disabled=true;await api('/api/owner/table/'+b.dataset.t+'/regenerate','POST',{});toast('New code ready: print it again');await drawQR()}
+  else{
+   b.disabled=true;
+   if(a==='adv')await api('/api/owner/order/'+b.dataset.id+'/status','POST',{status:b.dataset.to});
+   if(a==='free'){await api('/api/owner/table/'+b.dataset.t+'/free','POST',{});toast('Table '+b.dataset.t+' is free again')}
+   if(a==='sold')await api('/api/owner/soldout','POST',{id:b.dataset.id,out:b.dataset.out==='1'});
+  }
+  await load();
+ }catch(err){toast(err.message);b.disabled=false;if(err.status===401)showLogin();else load()}
+}
+setInterval(()=>{if(S&&tab==='orders'&&$('#oc'))render(true)},30000);
+setInterval(()=>{if(S)load()},15000);
+load(true);
+</script>
+</body>
+</html>

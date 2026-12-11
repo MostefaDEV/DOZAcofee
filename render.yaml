@@ -1,0 +1,27 @@
+# Free tier: the app sleeps after 15 minutes idle and its files are wiped on every
+# restart, so OWNER_PASSWORD and TOKEN_SECRET must be set here (TOKEN_SECRET is what
+# keeps the printed QR codes working). Orders in progress are lost when it sleeps.
+# To remove the sleep later: change plan to starter, and add the disk block below.
+services:
+  - type: web
+    name: doza-coffee
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
+      - key: TABLES
+        value: "12"
+      - key: OWNER_PASSWORD
+        sync: false
+      - key: TOKEN_SECRET
+        sync: false
+# Paid plan only (plan: starter, about $7/month):
+#   disk:
+#     name: data
+#     mountPath: /data
+#     sizeGB: 1
+#   and add an env var DATA_FILE = /data/data.json

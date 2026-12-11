@@ -1,0 +1,675 @@
+{
+ "shop": "Doza Coffee",
+ "tagline": "Your daily dose of delight",
+ "currency": "DA",
+ "currencyAfter": true,
+ "locale": "fr-DZ",
+ "items": [
+  {
+   "id": "esp",
+   "cat": "Coffee",
+   "name": "Espresso",
+   "desc": "Short, rich and strong.",
+   "price": 250,
+   "opts": [
+    {
+     "n": "Shots",
+     "t": "single",
+     "c": [
+      [
+       "Single",
+       0
+      ],
+      [
+       "Double",
+       100
+      ]
+     ]
+    },
+    {
+     "n": "Sugar",
+     "t": "single",
+     "c": [
+      [
+       "None",
+       0
+      ],
+      [
+       "1 spoon",
+       0
+      ],
+      [
+       "2 spoons",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ame",
+   "cat": "Coffee",
+   "name": "Americano",
+   "desc": "Espresso topped with hot water.",
+   "price": 300,
+   "opts": [
+    {
+     "n": "Size",
+     "t": "single",
+     "c": [
+      [
+       "Small",
+       0
+      ],
+      [
+       "Medium",
+       50
+      ],
+      [
+       "Large",
+       100
+      ]
+     ]
+    },
+    {
+     "n": "Sugar",
+     "t": "single",
+     "c": [
+      [
+       "None",
+       0
+      ],
+      [
+       "1 spoon",
+       0
+      ],
+      [
+       "2 spoons",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Extra shot",
+       100
+      ],
+      [
+       "Vanilla syrup",
+       50
+      ],
+      [
+       "Caramel drizzle",
+       50
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cap",
+   "cat": "Coffee",
+   "name": "Cappuccino",
+   "desc": "Equal parts espresso, milk and foam.",
+   "price": 350,
+   "opts": [
+    {
+     "n": "Size",
+     "t": "single",
+     "c": [
+      [
+       "Small",
+       0
+      ],
+      [
+       "Medium",
+       50
+      ],
+      [
+       "Large",
+       100
+      ]
+     ]
+    },
+    {
+     "n": "Milk",
+     "t": "single",
+     "c": [
+      [
+       "Whole",
+       0
+      ],
+      [
+       "Oat",
+       100
+      ],
+      [
+       "Almond",
+       100
+      ],
+      [
+       "Skimmed",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Sugar",
+     "t": "single",
+     "c": [
+      [
+       "None",
+       0
+      ],
+      [
+       "1 spoon",
+       0
+      ],
+      [
+       "2 spoons",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Extra shot",
+       100
+      ],
+      [
+       "Vanilla syrup",
+       50
+      ],
+      [
+       "Caramel drizzle",
+       50
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lat",
+   "cat": "Coffee",
+   "name": "Latte",
+   "desc": "Smooth espresso with steamed milk.",
+   "price": 400,
+   "opts": [
+    {
+     "n": "Served",
+     "t": "single",
+     "c": [
+      [
+       "Hot",
+       0
+      ],
+      [
+       "Iced",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Size",
+     "t": "single",
+     "c": [
+      [
+       "Small",
+       0
+      ],
+      [
+       "Medium",
+       50
+      ],
+      [
+       "Large",
+       100
+      ]
+     ]
+    },
+    {
+     "n": "Milk",
+     "t": "single",
+     "c": [
+      [
+       "Whole",
+       0
+      ],
+      [
+       "Oat",
+       100
+      ],
+      [
+       "Almond",
+       100
+      ],
+      [
+       "Skimmed",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Sugar",
+     "t": "single",
+     "c": [
+      [
+       "None",
+       0
+      ],
+      [
+       "1 spoon",
+       0
+      ],
+      [
+       "2 spoons",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Extra shot",
+       100
+      ],
+      [
+       "Vanilla syrup",
+       50
+      ],
+      [
+       "Caramel drizzle",
+       50
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fw",
+   "cat": "Coffee",
+   "name": "Flat White",
+   "desc": "Velvety microfoam over a double shot.",
+   "price": 380,
+   "opts": [
+    {
+     "n": "Size",
+     "t": "single",
+     "c": [
+      [
+       "Small",
+       0
+      ],
+      [
+       "Medium",
+       50
+      ],
+      [
+       "Large",
+       100
+      ]
+     ]
+    },
+    {
+     "n": "Milk",
+     "t": "single",
+     "c": [
+      [
+       "Whole",
+       0
+      ],
+      [
+       "Oat",
+       100
+      ],
+      [
+       "Almond",
+       100
+      ],
+      [
+       "Skimmed",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Sugar",
+     "t": "single",
+     "c": [
+      [
+       "None",
+       0
+      ],
+      [
+       "1 spoon",
+       0
+      ],
+      [
+       "2 spoons",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moc",
+   "cat": "Coffee",
+   "name": "Mocha",
+   "desc": "Espresso, chocolate and steamed milk.",
+   "price": 450,
+   "opts": [
+    {
+     "n": "Served",
+     "t": "single",
+     "c": [
+      [
+       "Hot",
+       0
+      ],
+      [
+       "Iced",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Size",
+     "t": "single",
+     "c": [
+      [
+       "Small",
+       0
+      ],
+      [
+       "Medium",
+       50
+      ],
+      [
+       "Large",
+       100
+      ]
+     ]
+    },
+    {
+     "n": "Milk",
+     "t": "single",
+     "c": [
+      [
+       "Whole",
+       0
+      ],
+      [
+       "Oat",
+       100
+      ],
+      [
+       "Almond",
+       100
+      ],
+      [
+       "Skimmed",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Extra shot",
+       100
+      ],
+      [
+       "Vanilla syrup",
+       50
+      ],
+      [
+       "Caramel drizzle",
+       50
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chai",
+   "cat": "Tea & Other",
+   "name": "Chai Latte",
+   "desc": "Spiced tea with steamed milk.",
+   "price": 400,
+   "opts": [
+    {
+     "n": "Served",
+     "t": "single",
+     "c": [
+      [
+       "Hot",
+       0
+      ],
+      [
+       "Iced",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Size",
+     "t": "single",
+     "c": [
+      [
+       "Small",
+       0
+      ],
+      [
+       "Medium",
+       50
+      ],
+      [
+       "Large",
+       100
+      ]
+     ]
+    },
+    {
+     "n": "Milk",
+     "t": "single",
+     "c": [
+      [
+       "Whole",
+       0
+      ],
+      [
+       "Oat",
+       100
+      ],
+      [
+       "Almond",
+       100
+      ],
+      [
+       "Skimmed",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Sugar",
+     "t": "single",
+     "c": [
+      [
+       "None",
+       0
+      ],
+      [
+       "1 spoon",
+       0
+      ],
+      [
+       "2 spoons",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hc",
+   "cat": "Tea & Other",
+   "name": "Hot Chocolate",
+   "desc": "Thick, sweet and comforting.",
+   "price": 380,
+   "opts": [
+    {
+     "n": "Size",
+     "t": "single",
+     "c": [
+      [
+       "Small",
+       0
+      ],
+      [
+       "Medium",
+       50
+      ],
+      [
+       "Large",
+       100
+      ]
+     ]
+    },
+    {
+     "n": "Milk",
+     "t": "single",
+     "c": [
+      [
+       "Whole",
+       0
+      ],
+      [
+       "Oat",
+       100
+      ],
+      [
+       "Almond",
+       100
+      ],
+      [
+       "Skimmed",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oj",
+   "cat": "Tea & Other",
+   "name": "Fresh Orange Juice",
+   "desc": "Squeezed to order.",
+   "price": 350,
+   "opts": [
+    {
+     "n": "Ice",
+     "t": "single",
+     "c": [
+      [
+       "With ice",
+       0
+      ],
+      [
+       "No ice",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cr",
+   "cat": "Bites",
+   "name": "Butter Croissant",
+   "desc": "Flaky and golden.",
+   "price": 150,
+   "opts": [
+    {
+     "n": "Warm it up?",
+     "t": "single",
+     "c": [
+      [
+       "Yes",
+       0
+      ],
+      [
+       "No",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu",
+   "cat": "Bites",
+   "name": "Chocolate Muffin",
+   "desc": "Double chocolate chunk.",
+   "price": 200,
+   "opts": [
+    {
+     "n": "Warm it up?",
+     "t": "single",
+     "c": [
+      [
+       "Yes",
+       0
+      ],
+      [
+       "No",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ck",
+   "cat": "Bites",
+   "name": "Cheesecake Slice",
+   "desc": "Baked, with berry compote.",
+   "price": 450,
+   "opts": []
+  },
+  {
+   "id": "av",
+   "cat": "Bites",
+   "name": "Avocado Toast",
+   "desc": "Sourdough, avocado, chili flakes.",
+   "price": 750,
+   "opts": [
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Fried egg",
+       100
+      ],
+      [
+       "Smoked salmon",
+       350
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
