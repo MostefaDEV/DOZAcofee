@@ -65,22 +65,35 @@ input,select,textarea{font:inherit;color:inherit}
 
 /* ============ guest: a menu, not a list of cards ============ */
 .ghead{position:sticky;top:0;z-index:10;background:var(--band);color:var(--band-ink)}
-.ghead .row{display:flex;gap:12px;justify-content:space-between;align-items:center;
- padding:13px 18px;max-width:640px;margin:0 auto}
+.ghead .row{display:flex;gap:10px;justify-content:space-between;align-items:center;
+ padding:12px 16px;max-width:640px;margin:0 auto}
 .ghead .brandmark{display:flex;align-items:center;gap:10px;min-width:0}
-.ghead .brandmark img{width:34px;height:34px;border-radius:50%;flex:none}
-.ghead h2{font-size:20px;font-weight:800;font-stretch:120%;letter-spacing:.04em;text-transform:uppercase}
+.ghead .brandmark img{width:31px;height:31px;border-radius:50%;flex:none}
+.ghead h2{font-size:17px;font-weight:800;font-stretch:118%;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
 .ghead .tag{display:none}
-.tbl{flex:none;white-space:nowrap;font-weight:700;font-size:14px;
- padding:5px 13px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+.ghead .hr{display:flex;align-items:center;gap:10px;flex:none}
+.langs{display:flex;gap:2px;padding:2px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+.langs button{border:0;background:transparent;color:rgba(255,255,255,.66);font-size:11.5px;font-weight:700;
+ padding:4px 7px;border-radius:999px;line-height:1.2}
+.langs button.on{background:var(--tan);color:#15120d}
+.tbl{flex:none;white-space:nowrap;font-weight:700;font-size:13px;
+ padding:5px 10px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
 .cats{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;background:var(--band);
  padding:0 18px;max-width:640px;margin:0 auto}
 .cats::-webkit-scrollbar{display:none}
 .cats button{white-space:nowrap;border:0;background:transparent;color:rgba(255,255,255,.62);
  padding:0 14px 11px;font-size:14px;font-weight:600;border-bottom:2.5px solid transparent}
-.cats button:first-child{padding-left:0}
+.cats button:first-child{padding-inline-start:0}
 .cats button.on{color:#fff;border-bottom-color:var(--sand)}
 
+.service{display:flex;gap:10px;margin:18px 0 2px}
+.svc{flex:1;border:0;box-shadow:inset 0 0 0 1.5px var(--rule);background:transparent;color:var(--ink);
+ border-radius:11px;padding:13px 10px;font-weight:700;font-size:14.5px}
+.svc.on{background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--tan);color:#6c6254}
+.svc[disabled]{opacity:.5}
+.pausebox{background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--tan);border-radius:11px;
+ padding:13px 16px;margin-top:16px;font-weight:600}
+.myo .cx{margin-top:12px;padding:7px 13px;font-size:13.5px}
 .sec{margin:30px 0 0}
 .sec h3{font-size:15px;font-weight:800;font-stretch:125%;letter-spacing:.08em;text-transform:uppercase;
  color:var(--ink);padding-bottom:9px;border-bottom:2px solid var(--tan)}
@@ -92,7 +105,7 @@ input,select,textarea{font:inherit;color:inherit}
 .item .t{flex:1;min-width:0;order:1}
 .item .n{font-weight:700;font-size:16.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .item .d{color:var(--soft);font-size:13.5px;margin-top:2px;max-width:46ch}
-.item .p{font-weight:700;font-size:16.5px;white-space:nowrap;order:3;align-self:center;min-width:72px;text-align:right}
+.item .p{font-weight:700;font-size:16.5px;white-space:nowrap;order:3;align-self:center;min-width:72px;text-align:end}
 .item.out{opacity:.45}
 .item.out .p{text-decoration:line-through}
 .plus{display:none}
@@ -119,7 +132,8 @@ textarea.note{width:100%;border:0;box-shadow:inset 0 0 0 1.5px var(--rule);borde
 .line{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--rule)}
 
 /* order progress */
-.myo{padding:16px;margin:16px 0 0;border-left:3px solid var(--tan);background:var(--tint);border-radius:0 12px 12px 0}
+.myo{padding:16px;margin:16px 0 0;border-inline-start:3px solid var(--tan);background:var(--tint);
+ border-start-end-radius:12px;border-end-end-radius:12px}
 .steps{display:flex;gap:4px;margin:12px 0 7px}
 .steps i{flex:1;height:4px;border-radius:2px;background:var(--rule)}
 .steps i.on{background:var(--ok)}
@@ -144,6 +158,24 @@ body.owner .btn.ok{background:var(--ok);color:#06240f}
 .tabs button{border:0;background:transparent;padding:9px 15px;border-radius:9px;font-weight:700;color:#9d9284}
 .tabs button.on{background:var(--tan);color:#1a1510}
 
+.reqs{padding-top:16px;padding-bottom:0}
+.req{display:flex;align-items:center;gap:14px;padding:13px 16px;margin-bottom:9px;border-radius:11px;
+ background:#2a2114;border:1px solid #574322;color:#f0ddb6}
+.req span:first-child{flex:1}
+.req .btn{flex:none}
+.pausewrap{padding-top:14px;padding-bottom:0}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:18px 0 8px}
+.stat{padding:18px;border-radius:12px;background:#1C1813;border:1px solid #322A21}
+.stat .v{font-size:30px;font-weight:800;font-stretch:118%;line-height:1.1}
+.stat .k{font-size:12.5px;color:#8a8073;margin-top:5px}
+.sub2{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#938876;margin:26px 0 10px}
+.sellers{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.sell{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;
+ background:#1C1813;border:1px solid #322A21}
+.hrow{display:flex;align-items:center;gap:12px;padding:11px 14px;margin-bottom:7px;border-radius:10px;
+ background:#1C1813;border:1px solid #322A21;font-size:14.5px}
+.hrow .hitems{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.owner .badge{background:#2a241c;color:#b6a894}
 .board{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));max-width:1240px;margin:0 auto;padding:18px}
 .col h3{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#938876;
  margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
@@ -155,9 +187,9 @@ body.owner .btn.ok{background:var(--ok);color:#06240f}
 .ord li small{display:block;color:#a2968a;font-weight:400;font-size:13.5px}
 .ord .nt{background:#2a2114;color:#e8cf9d;border-radius:8px;padding:8px 11px;font-size:14px;margin:11px 0 0}
 .ord .btn{width:100%;margin-top:14px}
-.s-new{border-left:4px solid var(--live)}
-.s-preparing{border-left:4px solid var(--warn)}
-.s-ready{border-left:4px solid var(--ok)}
+.s-new{border-inline-start:4px solid var(--live)}
+.s-preparing{border-inline-start:4px solid var(--warn)}
+.s-ready{border-inline-start:4px solid var(--ok)}
 .ord.late{border-color:#7d3030;background:#1d1210}
 .ord.late .age{color:#f08a8a;font-weight:700}
 
@@ -203,6 +235,13 @@ body.owner .btn.ok{background:var(--ok);color:#06240f}
  .qcard .u{display:none}
 }
 
+/* Arabic: the page mirrors, but Latin brand type and figures stay as they are */
+[dir=rtl] .ghead h2,[dir=rtl] .langs{direction:ltr}
+[dir=rtl] .num,[dir=rtl] .item .p,[dir=rtl] .ord .tb,[dir=rtl] .tcell .num{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .item .d{max-width:44ch}
+
+@media(max-width:375px){.ghead h2{font-size:15px}.ghead .brandmark img{width:28px;height:28px}}
+
 </style>
 </head>
 <body class="guest">
@@ -210,6 +249,60 @@ body.owner .btn.ok{background:var(--ok);color:#06240f}
 <div id="sheet" class="sheet" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status"></div>
 <script>
+const UI={
+ en:{table:'Table',soldout:'Sold out',optional:'optional',close:'Close',add:'Add to order',yourorder:'Your order',
+  note:'Anything we should know? (allergies, ...)',total:'Total',confirm:'Confirm and send to the bar',
+  view:'View order',items:'items',item:'item',added:'Added to your order',sent:'Order sent! We are on it.',
+  opening:'Opening the menu...',oops:'Something went wrong',
+  badcode:'This QR code is not valid. Please ask the staff for help.',
+  nomenu:'Could not load the menu. Please ask the staff for help.',
+  noconn:'Could not connect. Check your internet and reload.',
+  failed:'Could not send the order. Please try again.',
+  yourorderat:'Your order',thanks:'Thank you!',closedtxt:'This table has been closed. We hope to see you again.',
+  again:'Order again',waiter:'Call the waiter',bill:'Ask for the bill',
+  waitercoming:'A waiter is on the way',billcoming:'The bill is on its way',
+  cancel:'Cancel order',cancelask:'Cancel this order?',cancelled:'Order cancelled',
+  started:'Too late to cancel, we have started it',
+  paused:'Ordering is paused right now. Please ask a waiter.',
+  st_new:'Received',st_preparing:'Being prepared',st_ready:'Ready - coming to your table',st_served:'Served - enjoy!'},
+ fr:{table:'Table',soldout:'Épuisé',optional:'facultatif',close:'Fermer',add:'Ajouter',yourorder:'Votre commande',
+  note:'Quelque chose à signaler ? (allergies, ...)',total:'Total',confirm:'Confirmer et envoyer',
+  view:'Voir la commande',items:'articles',item:'article',added:'Ajouté à votre commande',sent:'Commande envoyée, on s\u2019en occupe.',
+  opening:'Ouverture du menu...',oops:'Un problème est survenu',
+  badcode:'Ce QR code n\u2019est pas valide. Demandez au personnel.',
+  nomenu:'Impossible de charger le menu. Demandez au personnel.',
+  noconn:'Connexion impossible. Vérifiez votre réseau et rechargez.',
+  failed:'Envoi impossible. Veuillez réessayer.',
+  yourorderat:'Votre commande',thanks:'Merci !',closedtxt:'Cette table a été clôturée. À bientôt.',
+  again:'Commander à nouveau',waiter:'Appeler le serveur',bill:'Demander l\u2019addition',
+  waitercoming:'Un serveur arrive',billcoming:'L\u2019addition arrive',
+  cancel:'Annuler la commande',cancelask:'Annuler cette commande ?',cancelled:'Commande annulée',
+  started:'Trop tard, la préparation a commencé',
+  paused:'Les commandes sont suspendues. Demandez à un serveur.',
+  st_new:'Reçue',st_preparing:'En préparation',st_ready:'Prête, on vous l\u2019apporte',st_served:'Servie, bon appétit !'},
+ ar:{table:'طاولة',soldout:'نفد',optional:'اختياري',close:'إغلاق',add:'أضف إلى الطلب',yourorder:'طلبك',
+  note:'هل من شيء نعرفه؟ (حساسية، ...)',total:'المجموع',confirm:'أكّد وأرسل الطلب',
+  view:'عرض الطلب',items:'عناصر',item:'عنصر',added:'أُضيف إلى طلبك',sent:'تم إرسال الطلب، نحن نعمل عليه.',
+  opening:'جارٍ فتح القائمة...',oops:'حدث خطأ',
+  badcode:'رمز QR غير صالح. يرجى سؤال العاملين.',
+  nomenu:'تعذّر تحميل القائمة. يرجى سؤال العاملين.',
+  noconn:'تعذّر الاتصال. تحقّق من الإنترنت وأعد التحميل.',
+  failed:'تعذّر إرسال الطلب. حاول مرة أخرى.',
+  yourorderat:'طلبك',thanks:'شكراً لك!',closedtxt:'تم إغلاق هذه الطاولة. نتمنى رؤيتك مجدداً.',
+  again:'اطلب مرة أخرى',waiter:'نادِ النادل',bill:'اطلب الفاتورة',
+  waitercoming:'النادل في الطريق',billcoming:'الفاتورة في الطريق',
+  cancel:'إلغاء الطلب',cancelask:'إلغاء هذا الطلب؟',cancelled:'تم إلغاء الطلب',
+  started:'فات الأوان، بدأنا التحضير',
+  paused:'الطلبات متوقفة حالياً. يرجى سؤال النادل.',
+  st_new:'تم الاستلام',st_preparing:'قيد التحضير',st_ready:'جاهز، في طريقه إليك',st_served:'تم التقديم، بالهناء!'}};
+const LANGS=[['en','EN'],['fr','FR'],['ar','ع']];
+let LANG='en',TRANS={};
+try{const v=localStorage.getItem('doza.lang');if(v&&UI[v])LANG=v}catch(e){}
+const T=k=>(UI[LANG]&&UI[LANG][k])||UI.en[k]||k;
+const t=s=>(LANG!=='en'&&TRANS[LANG]&&TRANS[LANG][s])||s;
+function setLang(l){LANG=l;try{localStorage.setItem('doza.lang',l)}catch(e){}
+ document.documentElement.lang=l;document.documentElement.dir=(l==='ar'?'rtl':'ltr');
+ if(typeof build==='function'&&table)build();}
 const $=(s,r=document)=>r.querySelector(s);
 const imgUrl=n=>(window.IMG&&window.IMG[n])||('/img/'+n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -217,10 +310,10 @@ const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'
 let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
 const app=$('#app'),sheet=$('#sheet');
 const token=location.pathname.split('/').filter(Boolean).pop();
-let MENU=[],CUR='',SHOP='',TAG='',CATS=[],soldOut=[],table=0,orders=[],cart=[],gNote='',hadOpen=false;
+let MENU=[],CUR='',SHOP='',TAG='',CATS=[],soldOut=[],table=0,orders=[],cart=[],gNote='',hadOpen=false,paused=false,reqs=[];
 let CURAFTER=false,LOCALE='en-US';
 const fmt=n=>{const s=Number(n).toLocaleString(LOCALE);return CURAFTER?s+'\u00a0'+CUR:CUR+s};
-const STATUS={new:'Received',preparing:'Being prepared',ready:'Ready - coming to your table',served:'Served - enjoy!'};
+const STATUS=()=>({new:T('st_new'),preparing:T('st_preparing'),ready:T('st_ready'),served:T('st_served')});
 const ORDER=['new','preparing','ready','served'];
 
 async function api(url,body){
@@ -229,20 +322,24 @@ async function api(url,body){
  if(!r.ok){const e=new Error(d.error||'Request failed');e.status=r.status;throw e}
  return d;
 }
-function fail(msg){app.innerHTML=`<div style="padding:70px 20px;text-align:center"><img src="/logo.png" alt="" width="120" height="120"><h2>Oops</h2><p class="mute">${esc(msg)}</p></div>`}
-async function poll(){const d=await api('/api/table/'+encodeURIComponent(token));table=d.table;orders=d.orders;soldOut=d.soldOut}
+function fail(msg){app.innerHTML=`<div style="padding:70px 20px;text-align:center"><img src="/logo.png" alt="" width="120" height="120"><h2>${esc(T('oops'))}</h2><p class="mute">${esc(msg)}</p></div>`}
+async function poll(){const d=await api('/api/table/'+encodeURIComponent(token));table=d.table;orders=d.orders;soldOut=d.soldOut;paused=!!d.paused;reqs=d.requests||[]}
 async function boot(){
- try{const m=await api('/api/menu');MENU=m.items;CUR=m.currency;SHOP=m.shop;TAG=m.tagline||'';CURAFTER=!!m.currencyAfter;LOCALE=m.locale||'en-US';CATS=[...new Set(MENU.map(i=>i.cat))]}
- catch(e){return fail('Could not load the menu. Please ask the staff for help.')}
- try{await poll()}catch(e){return fail(e.status===404?'This QR code is not valid. Please ask the staff for help.':'Could not connect. Check your internet and reload.')}
- document.title=SHOP+' - Table '+table;
+ try{const m=await api('/api/menu');MENU=m.items;CUR=m.currency;SHOP=m.shop;TAG=m.tagline||'';CURAFTER=!!m.currencyAfter;LOCALE=m.locale||'en-US';TRANS=m.translations||{};CATS=[...new Set(MENU.map(i=>i.cat))]}
+ catch(e){return fail(T('nomenu'))}
+ try{await poll()}catch(e){return fail(e.status===404?T('badcode'):T('noconn'))}
+ document.documentElement.lang=LANG;document.documentElement.dir=(LANG==='ar'?'rtl':'ltr');
+ document.title=SHOP+' - '+T('table')+' '+table;
  build();
  setInterval(()=>poll().then(refresh).catch(()=>{}),4000);
 }
 function build(){
- app.innerHTML=`<div class="ghead"><div class="row"><div class="brandmark"><img src="/logo.png" alt=""><div class="nm"><h2>${esc(SHOP)}</h2><div class="tag">${esc(TAG)}</div></div></div><span class="tbl">Table ${table}</span></div>
-  <div class="cats">${CATS.map((c,i)=>`<button data-c="${i}"${i===0?' class="on"':''}>${esc(c)}</button>`).join('')}</div></div>
-  <div class="wrap" style="padding-bottom:110px"><div id="myo"></div><div id="menu"></div></div>
+ app.innerHTML=`<div class="ghead"><div class="row"><div class="brandmark"><img src="/logo.png" alt=""><div class="nm"><h2>${esc(SHOP)}</h2><div class="tag">${esc(TAG)}</div></div></div>
+   <div class="hr"><div class="langs">${LANGS.map(([c,l])=>`<button data-l="${c}" class="${LANG===c?'on':''}" lang="${c}">${l}</button>`).join('')}</div><span class="tbl">${esc(T('table'))} ${table}</span></div></div>
+  <div class="cats">${CATS.map((c,i)=>`<button data-c="${i}"${i===0?' class="on"':''}>${esc(t(c))}</button>`).join('')}</div></div>
+  <div class="wrap" style="padding-bottom:124px"><div id="pausebar"></div><div id="myo"></div>
+   <div class="service"><button class="svc" data-r="waiter">${esc(T('waiter'))}</button><button class="svc" data-r="bill">${esc(T('bill'))}</button></div>
+   <div id="menu"></div></div>
   <button class="cartbar card btn" id="cartbar"></button>`;
  $('.cats').onclick=e=>{const c=e.target.dataset.c;if(c!==undefined){const el=document.getElementById('sec-'+c);el&&el.scrollIntoView({behavior:'smooth',block:'start'})}};
  const spy=()=>{
@@ -254,28 +351,44 @@ function build(){
  addEventListener('scroll',spy,{passive:true});setTimeout(spy,60);
  $('#menu').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openItem(b.dataset.i)};
  $('#cartbar').onclick=openCart;
+ $('.langs').onclick=e=>{const l=e.target.dataset.l;if(l&&l!==LANG)setLang(l)};
+ $('.service').onclick=async e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;b.disabled=true;
+  try{await api('/api/request',{token,kind:b.dataset.r});toast(T(b.dataset.r==='bill'?'billcoming':'waitercoming'));await poll().catch(()=>{});refresh()}
+  catch(err){toast(err.message||T('failed'))}
+  b.disabled=false};
+ $('#myo').onclick=async e=>{const b=e.target.closest('[data-cancel]');if(!b||b.disabled)return;
+  if(!confirm(T('cancelask')))return; b.disabled=true;
+  try{await api('/api/cancel',{token,id:b.dataset.cancel});toast(T('cancelled'));await poll().catch(()=>{});refresh()}
+  catch(err){b.disabled=false;toast(err.message==='STARTED'?T('started'):(err.message||T('failed')));await poll().catch(()=>{});refresh()}};
  refresh();
 }
-function refresh(){renderMenu();renderMine();renderBar()}
+function refresh(){renderPause();renderMenu();renderMine();renderBar()}
+function renderPause(){const el=$('#pausebar');if(!el)return;
+ el.innerHTML=paused?`<div class="pausebox">${esc(T('paused'))}</div>`:'';
+ document.querySelectorAll('.item').forEach(b=>b.classList.toggle('out',paused||soldOut.includes(b.dataset.i)));}
 function renderMenu(){
- $('#menu').innerHTML=CATS.map((c,ci)=>`<div class="sec" id="sec-${ci}" style="scroll-margin-top:96px"><h3>${esc(c)}</h3>${MENU.filter(m=>m.cat===c).map(m=>{
+ $('#menu').innerHTML=CATS.map((c,ci)=>`<div class="sec" id="sec-${ci}" style="scroll-margin-top:96px"><h3>${esc(t(c))}</h3>${MENU.filter(m=>m.cat===c).map(m=>{
   const out=soldOut.includes(m.id);
-  return `<button class="item card${out?' out':''}" data-i="${esc(m.id)}">${m.img?`<img class="th" loading="lazy" src="${esc(imgUrl(m.img))}" alt="">`:''}<div class="t"><div class="n">${esc(m.name)}${out?' <span class="badge">Sold out</span>':''}</div><div class="d">${esc(m.desc)}</div></div><div class="p num">${fmt(m.price)}</div></button>`}).join('')}</div>`).join('');
+  return `<button class="item card${out?' out':''}" data-i="${esc(m.id)}">${m.img?`<img class="th" loading="lazy" src="${esc(imgUrl(m.img))}" alt="">`:''}<div class="t"><div class="n">${esc(t(m.name))}${out?` <span class="badge">${esc(T('soldout'))}</span>`:''}</div><div class="d">${esc(t(m.desc))}</div></div><div class="p num">${fmt(m.price)}</div></button>`}).join('')}</div>`).join('');
 }
 function renderMine(){
  const el=$('#myo'),mine=[...orders].sort((a,b)=>a.createdAt-b.createdAt);
+ const sv=document.querySelector('.service');
+ if(sv)sv.querySelectorAll('[data-r]').forEach(b=>{const on=reqs.includes(b.dataset.r);
+  b.classList.toggle('on',on);b.textContent=on?T(b.dataset.r==='bill'?'billcoming':'waitercoming'):T(b.dataset.r)});
  if(mine.length)hadOpen=true;
  if(!mine.length&&hadOpen){
-  el.innerHTML=`<div class="card thanks"><h3>Thank you!</h3><p class="mute">This table has been closed. We hope to see you again.</p><button class="btn" id="again">Order again</button></div>`;
+  el.innerHTML=`<div class="card thanks"><h3>${esc(T('thanks'))}</h3><p class="mute">${esc(T('closedtxt'))}</p><button class="btn" id="again">${esc(T('again'))}</button></div>`;
   $('#again').onclick=()=>{hadOpen=false;renderMine()};return;
  }
  el.innerHTML=mine.map(o=>{const k=ORDER.indexOf(o.status);
-  return `<div class="card myo"><div style="display:flex;justify-content:space-between"><b>Your order, ${hhmm(o.createdAt)}</b><span class="mute small">${fmt(o.total)}</span></div>
-  <div class="steps">${ORDER.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div><div style="font-weight:600">${esc(STATUS[o.status]||o.status)}</div>
-  <div class="small mute">${o.items.map(i=>esc(i.qty+'x '+i.name)).join(', ')}</div></div>`}).join('');
+  return `<div class="card myo"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(T('yourorderat'))}, ${hhmm(o.createdAt)}</b><span class="mute small num">${fmt(o.total)}</span></div>
+  <div class="steps">${ORDER.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div><div style="font-weight:600">${esc(STATUS()[o.status]||o.status)}</div>
+  <div class="small mute">${o.items.map(i=>esc(i.qty+'\u00d7 '+t(i.name))).join(', ')}</div>
+  ${o.status==='new'?`<button class="btn ghost sm cx" data-cancel="${esc(o.id)}">${esc(T('cancel'))}</button>`:''}</div>`}).join('');
 }
 const cartCount=()=>cart.reduce((s,l)=>s+l.qty,0),cartTotal=()=>cart.reduce((s,l)=>s+l.qty*l.unit,0);
-function renderBar(){const b=$('#cartbar');if(!b)return;b.classList.toggle('show',cart.length>0);b.innerHTML=`<span>View order, ${cartCount()} item${cartCount()>1?'s':''}</span><span>${fmt(cartTotal())}</span>`}
+function renderBar(){const b=$('#cartbar');if(!b)return;b.classList.toggle('show',cart.length>0);b.innerHTML=`<span>${esc(T('view'))}, ${cartCount()} ${esc(cartCount()>1?T('items'):T('item'))}</span><span class="num">${fmt(cartTotal())}</span>`}
 function closeSheet(){sheet.classList.remove('open');sheet.innerHTML=''}
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
 function openItem(id){
@@ -283,11 +396,11 @@ function openItem(id){
  const sel=it.opts.map(o=>o.t==='single'?[0]:[]);let qty=1;
  const unit=()=>it.price+it.opts.reduce((s,o,i)=>s+sel[i].reduce((a,j)=>a+o.c[j][1],0),0);
  sheet.innerHTML=`<div class="sh">${it.img?`<img class="photo" src="${esc(imgUrl(it.img))}" alt="">`:''}
- <div class="hd"><div><h3>${esc(it.name)}</h3><div class="small mute">${esc(it.desc)}</div></div><button class="btn ghost sm" id="x">Close</button></div>
- ${it.opts.map((o,i)=>`<div class="og"><div class="ogt">${esc(o.n)}${o.t==='multi'?' <small>optional</small>':''}</div><div class="pills">${o.c.map((c,j)=>`<button class="pill${sel[i].includes(j)?' on':''}" data-o="${i}" data-c="${j}">${esc(c[0])}${c[1]?` <small>+${fmt(c[1])}</small>`:''}</button>`).join('')}</div></div>`).join('')}
+ <div class="hd"><div><h3>${esc(t(it.name))}</h3><div class="small mute">${esc(t(it.desc))}</div></div><button class="btn ghost sm" id="x">${esc(T('close'))}</button></div>
+ ${it.opts.map((o,i)=>`<div class="og"><div class="ogt">${esc(t(o.n))}${o.t==='multi'?` <small>${esc(T('optional'))}</small>`:''}</div><div class="pills">${o.c.map((c,j)=>`<button class="pill${sel[i].includes(j)?' on':''}" data-o="${i}" data-c="${j}">${esc(t(c[0]))}${c[1]?` <small>+${fmt(c[1])}</small>`:''}</button>`).join('')}</div></div>`).join('')}
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><div class="qty"><button id="m">-</button><b id="q">1</b><button id="p">+</button></div><button class="btn" id="add"></button></div></div>`;
  sheet.classList.add('open');
- const sh=$('.sh',sheet),upd=()=>{$('#q',sh).textContent=qty;$('#add',sh).textContent='Add to order, '+fmt(unit()*qty)};upd();
+ const sh=$('.sh',sheet),upd=()=>{$('#q',sh).textContent=qty;$('#add',sh).textContent=T('add')+', '+fmt(unit()*qty)};upd();
  $('#x',sh).onclick=closeSheet;
  $('#m',sh).onclick=()=>{qty=Math.max(1,qty-1);upd()};$('#p',sh).onclick=()=>{qty=Math.min(20,qty+1);upd()};
  sh.addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;
@@ -298,17 +411,17 @@ function openItem(id){
   const opts=it.opts.map((o,i)=>sel[i].map(j=>o.c[j][0]).join(', ')).filter(Boolean).join(' / ');
   const key=it.id+'|'+JSON.stringify(sel),ex=cart.find(l=>l.key===key);
   if(ex)ex.qty+=qty;else cart.push({key,id:it.id,name:it.name,opts,sel:sel.map(a=>[...a]),qty,unit:unit()});
-  closeSheet();renderBar();toast('Added to your order');
+  closeSheet();renderBar();toast(T('added'));
  };
 }
 function openCart(){
  const draw=()=>{
   if(!cart.length){closeSheet();renderBar();return}
-  sheet.innerHTML=`<div class="sh"><div style="display:flex;justify-content:space-between"><h3>Your order</h3><button class="btn ghost sm" id="x">Close</button></div>
-  ${cart.map((l,i)=>`<div class="line"><div><b>${esc(l.name)}</b><div class="small mute">${esc(l.opts)}</div></div><div style="text-align:right"><div class="qty"><button data-d="-1" data-i="${i}">-</button><b>${l.qty}</b><button data-d="1" data-i="${i}">+</button></div><div class="small mute">${fmt(l.qty*l.unit)}</div></div></div>`).join('')}
-  <textarea class="note" id="nt" rows="2" maxlength="300" placeholder="Anything we should know? (allergies, ...)">${esc(gNote)}</textarea>
-  <div style="display:flex;justify-content:space-between;font-weight:600;font-size:18px;margin-bottom:12px"><span>Total</span><span>${fmt(cartTotal())}</span></div>
-  <button class="btn" id="ok" style="width:100%">Confirm and send to the bar</button></div>`;
+  sheet.innerHTML=`<div class="sh"><div class="hd"><h3>${esc(T('yourorder'))}</h3><button class="btn ghost sm" id="x">${esc(T('close'))}</button></div>
+  ${cart.map((l,i)=>`<div class="line"><div><b>${esc(t(l.name))}</b><div class="small mute">${esc(l.opts.split(' / ').map(t).join(' / '))}</div></div><div style="text-align:right"><div class="qty"><button data-d="-1" data-i="${i}">-</button><b>${l.qty}</b><button data-d="1" data-i="${i}">+</button></div><div class="small mute num">${fmt(l.qty*l.unit)}</div></div></div>`).join('')}
+  <textarea class="note" id="nt" rows="2" maxlength="300" placeholder="${esc(T('note'))}">${esc(gNote)}</textarea>
+  <div style="display:flex;justify-content:space-between;font-weight:600;font-size:18px;margin-bottom:12px"><span>${esc(T('total'))}</span><span class="num">${fmt(cartTotal())}</span></div>
+  <button class="btn" id="ok" style="width:100%"${paused?' disabled':''}>${esc(paused?T('paused'):T('confirm'))}</button></div>`;
   sheet.classList.add('open');
   const sh=$('.sh',sheet);
   $('#x',sh).onclick=closeSheet;
@@ -318,8 +431,8 @@ function openCart(){
    e.target.disabled=true;
    try{
     await api('/api/order',{token,items:cart.map(l=>({id:l.id,sel:l.sel,qty:l.qty})),note:gNote.trim()});
-    cart=[];gNote='';hadOpen=true;closeSheet();await poll().catch(()=>{});refresh();toast('Order sent! We are on it.');window.scrollTo({top:0,behavior:'smooth'});
-   }catch(err){e.target.disabled=false;toast(err.message||'Could not send the order. Please try again.')}
+    cart=[];gNote='';hadOpen=true;closeSheet();await poll().catch(()=>{});refresh();toast(T('sent'));window.scrollTo({top:0,behavior:'smooth'});
+   }catch(err){e.target.disabled=false;await poll().catch(()=>{});refresh();toast(err.message==='PAUSED'?T('paused'):(err.message||T('failed')))}
   };
  };draw();
 }

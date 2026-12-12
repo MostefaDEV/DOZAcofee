@@ -66,22 +66,35 @@ input,select,textarea{font:inherit;color:inherit}
 
 /* ============ guest: a menu, not a list of cards ============ */
 .ghead{position:sticky;top:0;z-index:10;background:var(--band);color:var(--band-ink)}
-.ghead .row{display:flex;gap:12px;justify-content:space-between;align-items:center;
- padding:13px 18px;max-width:640px;margin:0 auto}
+.ghead .row{display:flex;gap:10px;justify-content:space-between;align-items:center;
+ padding:12px 16px;max-width:640px;margin:0 auto}
 .ghead .brandmark{display:flex;align-items:center;gap:10px;min-width:0}
-.ghead .brandmark img{width:34px;height:34px;border-radius:50%;flex:none}
-.ghead h2{font-size:20px;font-weight:800;font-stretch:120%;letter-spacing:.04em;text-transform:uppercase}
+.ghead .brandmark img{width:31px;height:31px;border-radius:50%;flex:none}
+.ghead h2{font-size:17px;font-weight:800;font-stretch:118%;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
 .ghead .tag{display:none}
-.tbl{flex:none;white-space:nowrap;font-weight:700;font-size:14px;
- padding:5px 13px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+.ghead .hr{display:flex;align-items:center;gap:10px;flex:none}
+.langs{display:flex;gap:2px;padding:2px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+.langs button{border:0;background:transparent;color:rgba(255,255,255,.66);font-size:11.5px;font-weight:700;
+ padding:4px 7px;border-radius:999px;line-height:1.2}
+.langs button.on{background:var(--tan);color:#15120d}
+.tbl{flex:none;white-space:nowrap;font-weight:700;font-size:13px;
+ padding:5px 10px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
 .cats{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;background:var(--band);
  padding:0 18px;max-width:640px;margin:0 auto}
 .cats::-webkit-scrollbar{display:none}
 .cats button{white-space:nowrap;border:0;background:transparent;color:rgba(255,255,255,.62);
  padding:0 14px 11px;font-size:14px;font-weight:600;border-bottom:2.5px solid transparent}
-.cats button:first-child{padding-left:0}
+.cats button:first-child{padding-inline-start:0}
 .cats button.on{color:#fff;border-bottom-color:var(--sand)}
 
+.service{display:flex;gap:10px;margin:18px 0 2px}
+.svc{flex:1;border:0;box-shadow:inset 0 0 0 1.5px var(--rule);background:transparent;color:var(--ink);
+ border-radius:11px;padding:13px 10px;font-weight:700;font-size:14.5px}
+.svc.on{background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--tan);color:#6c6254}
+.svc[disabled]{opacity:.5}
+.pausebox{background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--tan);border-radius:11px;
+ padding:13px 16px;margin-top:16px;font-weight:600}
+.myo .cx{margin-top:12px;padding:7px 13px;font-size:13.5px}
 .sec{margin:30px 0 0}
 .sec h3{font-size:15px;font-weight:800;font-stretch:125%;letter-spacing:.08em;text-transform:uppercase;
  color:var(--ink);padding-bottom:9px;border-bottom:2px solid var(--tan)}
@@ -93,7 +106,7 @@ input,select,textarea{font:inherit;color:inherit}
 .item .t{flex:1;min-width:0;order:1}
 .item .n{font-weight:700;font-size:16.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .item .d{color:var(--soft);font-size:13.5px;margin-top:2px;max-width:46ch}
-.item .p{font-weight:700;font-size:16.5px;white-space:nowrap;order:3;align-self:center;min-width:72px;text-align:right}
+.item .p{font-weight:700;font-size:16.5px;white-space:nowrap;order:3;align-self:center;min-width:72px;text-align:end}
 .item.out{opacity:.45}
 .item.out .p{text-decoration:line-through}
 .plus{display:none}
@@ -120,7 +133,8 @@ textarea.note{width:100%;border:0;box-shadow:inset 0 0 0 1.5px var(--rule);borde
 .line{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--rule)}
 
 /* order progress */
-.myo{padding:16px;margin:16px 0 0;border-left:3px solid var(--tan);background:var(--tint);border-radius:0 12px 12px 0}
+.myo{padding:16px;margin:16px 0 0;border-inline-start:3px solid var(--tan);background:var(--tint);
+ border-start-end-radius:12px;border-end-end-radius:12px}
 .steps{display:flex;gap:4px;margin:12px 0 7px}
 .steps i{flex:1;height:4px;border-radius:2px;background:var(--rule)}
 .steps i.on{background:var(--ok)}
@@ -145,6 +159,24 @@ body.owner .btn.ok{background:var(--ok);color:#06240f}
 .tabs button{border:0;background:transparent;padding:9px 15px;border-radius:9px;font-weight:700;color:#9d9284}
 .tabs button.on{background:var(--tan);color:#1a1510}
 
+.reqs{padding-top:16px;padding-bottom:0}
+.req{display:flex;align-items:center;gap:14px;padding:13px 16px;margin-bottom:9px;border-radius:11px;
+ background:#2a2114;border:1px solid #574322;color:#f0ddb6}
+.req span:first-child{flex:1}
+.req .btn{flex:none}
+.pausewrap{padding-top:14px;padding-bottom:0}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:18px 0 8px}
+.stat{padding:18px;border-radius:12px;background:#1C1813;border:1px solid #322A21}
+.stat .v{font-size:30px;font-weight:800;font-stretch:118%;line-height:1.1}
+.stat .k{font-size:12.5px;color:#8a8073;margin-top:5px}
+.sub2{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#938876;margin:26px 0 10px}
+.sellers{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.sell{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;
+ background:#1C1813;border:1px solid #322A21}
+.hrow{display:flex;align-items:center;gap:12px;padding:11px 14px;margin-bottom:7px;border-radius:10px;
+ background:#1C1813;border:1px solid #322A21;font-size:14.5px}
+.hrow .hitems{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.owner .badge{background:#2a241c;color:#b6a894}
 .board{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));max-width:1240px;margin:0 auto;padding:18px}
 .col h3{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#938876;
  margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
@@ -156,9 +188,9 @@ body.owner .btn.ok{background:var(--ok);color:#06240f}
 .ord li small{display:block;color:#a2968a;font-weight:400;font-size:13.5px}
 .ord .nt{background:#2a2114;color:#e8cf9d;border-radius:8px;padding:8px 11px;font-size:14px;margin:11px 0 0}
 .ord .btn{width:100%;margin-top:14px}
-.s-new{border-left:4px solid var(--live)}
-.s-preparing{border-left:4px solid var(--warn)}
-.s-ready{border-left:4px solid var(--ok)}
+.s-new{border-inline-start:4px solid var(--live)}
+.s-preparing{border-inline-start:4px solid var(--warn)}
+.s-ready{border-inline-start:4px solid var(--ok)}
 .ord.late{border-color:#7d3030;background:#1d1210}
 .ord.late .age{color:#f08a8a;font-weight:700}
 
@@ -204,6 +236,13 @@ body.owner .btn.ok{background:var(--ok);color:#06240f}
  .qcard .u{display:none}
 }
 
+/* Arabic: the page mirrors, but Latin brand type and figures stay as they are */
+[dir=rtl] .ghead h2,[dir=rtl] .langs{direction:ltr}
+[dir=rtl] .num,[dir=rtl] .item .p,[dir=rtl] .ord .tb,[dir=rtl] .tcell .num{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .item .d{max-width:44ch}
+
+@media(max-width:375px){.ghead h2{font-size:15px}.ghead .brandmark img{width:28px;height:28px}}
+
 .login{max-width:340px;margin:80px auto;padding:24px;text-align:center}
 .login input{width:100%;padding:12px;margin:12px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
 .qlogo{width:74px;height:74px;display:block;margin:0 auto 6px}
@@ -235,7 +274,7 @@ const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'just now':m+' min ago'};
 let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
 const app=$('#app');
-let S=null,tab='orders',known=null,audio=null,es=null,base=location.origin,addrs=null;
+let S=null,tab='orders',known=null,knownReq=null,audio=null,es=null,base=location.origin,addrs=null;
 const fmt=n=>{const s=Number(n).toLocaleString(S.locale||'en-US');return S.currencyAfter?s+'\u00a0'+S.currency:S.currency+s};
 
 async function api(url,method,body){
@@ -260,6 +299,10 @@ async function load(first){
  const fresh=known?S.orders.filter(o=>!known.has(o.id)&&o.status==='new'):[];
  known=new Set(S.orders.map(o=>o.id));
  if(fresh.length){beep();toast('New order: table '+fresh.map(o=>o.table).join(', '));document.title='('+fresh.length+') New order!'}
+ const rids=new Set((S.requests||[]).map(r=>r.id));
+ if(knownReq){const nr=(S.requests||[]).filter(r=>!knownReq.has(r.id));
+  if(nr.length){beep();toast(nr.map(r=>'Table '+r.table+(r.kind==='bill'?' wants the bill':' is calling')).join(' / '))}}
+ knownReq=rids;
  render(true);
  if(!es){es=new EventSource('/api/owner/stream');es.onmessage=()=>load();es.onerror=()=>{}}
 }
@@ -267,14 +310,15 @@ function shell(){
  app.innerHTML=`<div class="ohead"><div class="row"><div class="brandmark"><img src="/logo.png" alt=""><div class="nm"><h2>${esc(S.shop)}</h2><div class="tag">Owner dashboard</div></div></div><div class="tabs" id="tabs"></div><button class="btn ghost sm" id="out">Sign out</button></div></div><div id="oc"></div>`;
  $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render()}};
  $('#oc').onclick=onClick;
- $('#out').onclick=async()=>{try{await api('/api/owner/logout','POST',{})}catch(e){}known=null;showLogin()};
+ $('#out').onclick=async()=>{try{await api('/api/owner/logout','POST',{})}catch(e){}known=null;knownReq=null;showLogin()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='Owner dashboard'});
 }
 const tableOrders=n=>S.orders.filter(o=>o.table===n);
 function render(dataTick){
  const live=S.orders.filter(o=>o.status!=='served');
  const nNew=live.filter(o=>o.status==='new').length;
- $('#tabs').innerHTML=[['orders','Orders'+(nNew?` (${nNew})`:'')],['tables','Tables'],['qr','QR codes'],['menu','Menu']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+ const nReq=(S.requests||[]).length;
+ $('#tabs').innerHTML=[['orders','Orders'+(nNew?` (${nNew})`:'')],['tables','Tables'+(nReq?` (${nReq})`:'')],['today','Today'],['qr','QR codes'],['menu','Menu']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
  const oc=$('#oc');
  if(tab==='qr'){if(!dataTick||!$('#qg'))renderQR();return}
  if(tab==='orders'){
@@ -283,7 +327,11 @@ function render(dataTick){
    return `<div class="col"><h3>${title}<span class="badge">${l.length}</span></h3>${l.length?l.map(o=>`<div class="ord card s-${s}${Date.now()-o.createdAt>600000&&s!=='ready'?' late':''}"><div class="top"><span class="tb">Table ${o.table}</span><span class="small mute age">${ago(o.createdAt)}</span></div>
     <ul>${o.items.map(i=>`<li><b>${i.qty}x ${esc(i.name)}</b>${i.opts?`<br><small>${esc(i.opts)}</small>`:''}</li>`).join('')}</ul>${o.note?`<div class="nt">Note: ${esc(o.note)}</div>`:''}
     <div class="small mute">${fmt(o.total)}</div><button class="btn ${act[2]}" data-a="adv" data-id="${esc(o.id)}" data-to="${act[0]}">${act[1]}</button></div>`).join(''):'<div class="empty">Nothing here</div>'}</div>`};
-  oc.innerHTML=`<div class="board">${col('new','New')}${col('preparing','Preparing')}${col('ready','Ready')}</div>`;
+  const rq=(S.requests||[]).sort((a,b)=>a.at-b.at);
+  const rhtml=rq.length?`<div class="wrap reqs">${rq.map(r=>`<div class="req"><span><b>Table ${r.table}</b> ${r.kind==='bill'?'wants the bill':'is calling a waiter'}</span>
+   <span class="small mute">${ago(r.at)}</span><button class="btn sm" data-a="req" data-id="${esc(r.id)}">Done</button></div>`).join('')}</div>`:'';
+  const pb=`<div class="wrap pausewrap"><button class="btn ${S.paused?'':'ghost'} sm" data-a="pause" data-to="${S.paused?0:1}">${S.paused?'Ordering is paused \u2014 resume':'Pause ordering'}</button></div>`;
+  oc.innerHTML=rhtml+pb+`<div class="board">${col('new','New')}${col('preparing','Preparing')}${col('ready','Ready')}</div>`;
  }
  if(tab==='tables'){
   oc.innerHTML=`<div class="tgrid">${S.tables.map(({n})=>{
@@ -296,6 +344,21 @@ function render(dataTick){
    }
    return `<div class="tcell card${os.length?' has':''}"><div class="num">${n}</div><div class="st ${cl}">${st}</div>${os.length?`<div class="small mute">${os.length} order${os.length>1?'s':''} - ${fmt(os.reduce((s,o)=>s+o.total,0))}</div>
    <button class="btn sm ok" style="margin-top:8px;width:100%" data-a="free" data-t="${n}" ${can?'':'disabled'}>Validate and free</button>`:''}</div>`}).join('')}</div>`;
+ }
+ if(tab==='today'){
+  const d=S.today||{orders:0,takings:0,items:[],recent:[]};
+  const label={new:'New',preparing:'Preparing',ready:'Ready',served:'Served',closed:'Closed',cancelled:'Cancelled'};
+  oc.innerHTML=`<div class="wrap">
+   <div class="stats"><div class="stat"><div class="v num">${d.orders}</div><div class="k">orders today</div></div>
+    <div class="stat"><div class="v num">${fmt(d.takings)}</div><div class="k">taken today</div></div>
+    <div class="stat"><div class="v num">${d.orders?fmt(Math.round(d.takings/d.orders)):fmt(0)}</div><div class="k">average order</div></div></div>
+   <h3 class="sub2">Best sellers</h3>
+   ${d.items.length?`<div class="sellers">${d.items.map(([n,q])=>`<div class="sell"><span>${esc(n)}</span><b class="num">${q}</b></div>`).join('')}</div>`:'<div class="empty">Nothing sold yet today</div>'}
+   <h3 class="sub2">Today's orders</h3>
+   ${d.recent.length?d.recent.map(o=>`<div class="hrow"><span class="num">${hhmm(o.createdAt)}</span><b>Table ${o.table}</b>
+     <span class="small mute hitems">${o.items.map(i=>esc(i.qty+'\u00d7 '+i.name)).join(', ')}</span>
+     <span class="badge">${label[o.status]||o.status}</span><b class="num">${fmt(o.total)}</b></div>`).join(''):'<div class="empty">No orders yet today</div>'}
+   <p class="small mute" style="margin-top:18px">On the free plan these numbers reset whenever the service sleeps or redeploys.</p></div>`;
  }
  if(tab==='menu'){
   oc.innerHTML=`<div class="wrap"><p class="small mute">Mark items as sold out and guests will not be able to order them. To change names, prices or options, edit menu.json on the server.</p>${S.menu.map(m=>{const out=S.soldOut.includes(m.id);
@@ -334,6 +397,8 @@ async function onClick(e){
    if(a==='adv')await api('/api/owner/order/'+b.dataset.id+'/status','POST',{status:b.dataset.to});
    if(a==='free'){await api('/api/owner/table/'+b.dataset.t+'/free','POST',{});toast('Table '+b.dataset.t+' is free again')}
    if(a==='sold')await api('/api/owner/soldout','POST',{id:b.dataset.id,out:b.dataset.out==='1'});
+   if(a==='req')await api('/api/owner/request/'+b.dataset.id+'/done','POST',{});
+   if(a==='pause')await api('/api/owner/pause','POST',{paused:b.dataset.to==='1'});
   }
   await load();
  }catch(err){toast(err.message);b.disabled=false;if(err.status===401)showLogin();else load()}

@@ -7,11 +7,13 @@ const TABLES = Math.min(Math.max(Number(process.env.TABLES) || 12, 1), 99);
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const PUB = path.join(__dirname, 'public');
+const TZ_MIN = Number(process.env.SHOP_TZ_OFFSET_MINUTES ?? 60); // Algeria is UTC+1
+const dayKey = t => Math.floor((t + TZ_MIN * 60000) / 86400000);
 const MENU = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu.json'), 'utf8'));
 const MENU_BY_ID = Object.fromEntries(MENU.items.map(i => [i.id, i]));
 
 /* ---------- storage (one JSON file, written atomically) ---------- */
-let db = { tables: {}, orders: [], soldOut: [], pw: null };
+let db = { tables: {}, orders: [], soldOut: [], pw: null, requests: [], paused: false };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) }; } catch (e) { /* first run */ }
 let saveT = null;
 function save() {
@@ -62,7 +64,8 @@ setInterval(() => {
   const now = Date.now();
   for (const [k, v] of sessions) if (v < now) sessions.delete(k);
   const before = db.orders.length;
-  db.orders = db.orders.filter(o => o.status !== 'closed' || now - o.updatedAt < 3 * 86400000);
+  db.orders = db.orders.filter(o => (o.status !== 'closed' && o.status !== 'cancelled') || now - o.updatedAt < 3 * 86400000);
+  db.requests = db.requests.filter(r => !r.done || now - r.at < 6 * 3600000);
   if (db.orders.length !== before) save();
 }, 3600000).unref();
 
@@ -105,7 +108,7 @@ const isOwner = req => { const s = cookies(req).sid; const e = s && sessions.get
 
 /* ---------- orders ---------- */
 const NEXT = { new: 'preparing', preparing: 'ready', ready: 'served' };
-const openOrders = n => db.orders.filter(o => o.table === Number(n) && o.status !== 'closed');
+const openOrders = n => db.orders.filter(o => o.table === Number(n) && o.status !== 'closed' && o.status !== 'cancelled');
 function buildOrder(body, table) {
   if (!Array.isArray(body.items) || !body.items.length || body.items.length > 30) throw new HttpErr(400, 'Your order is empty.');
   let total = 0;
@@ -159,18 +162,46 @@ async function handle(req, res) {
   if (m === 'GET' && (mm = /^\/api\/table\/([A-Za-z0-9]+)$/.exec(p))) {
     const n = tableByToken(mm[1]);
     if (!n) return json(res, 404, { error: 'invalid code' });
-    return json(res, 200, { table: Number(n), orders: openOrders(n).map(publicOrder), soldOut: db.soldOut });
+    return json(res, 200, { table: Number(n), orders: openOrders(n).map(publicOrder), soldOut: db.soldOut,
+      paused: !!db.paused, requests: db.requests.filter(r => r.table === Number(n) && !r.done).map(r => r.kind) });
   }
   if (m === 'POST' && p === '/api/order') {
     const body = await readBody(req);
     const n = tableByToken(String(body.token || ''));
     if (!n) throw new HttpErr(404, 'This QR code is not valid.');
+    if (db.paused) throw new HttpErr(503, 'PAUSED');
     const now = Date.now(), hits = (tableHits.get(n) || []).filter(t => now - t < 300000);
     if (hits.length >= 8 || openOrders(n).length >= 15) throw new HttpErr(429, 'Too many orders from this table. Please ask the staff.');
     const o = buildOrder(body, n);
     hits.push(now); tableHits.set(n, hits);
     db.orders.push(o); save(); broadcast('order');
     return json(res, 200, { order: publicOrder(o) });
+  }
+
+  if (m === 'POST' && p === '/api/cancel') {
+    const body = await readBody(req);
+    const n = tableByToken(String(body.token || ''));
+    if (!n) throw new HttpErr(404, 'This QR code is not valid.');
+    const o = db.orders.find(x => x.id === body.id && x.table === Number(n));
+    if (!o) throw new HttpErr(404, 'Order not found.');
+    if (o.status !== 'new') throw new HttpErr(409, 'STARTED');
+    o.status = 'cancelled'; o.updatedAt = Date.now();
+    save(); broadcast('change');
+    return json(res, 200, { ok: true });
+  }
+  if (m === 'POST' && p === '/api/request') {
+    const body = await readBody(req);
+    const n = tableByToken(String(body.token || ''));
+    if (!n) throw new HttpErr(404, 'This QR code is not valid.');
+    const kind = body.kind === 'bill' ? 'bill' : 'waiter';
+    const now = Date.now();
+    const open = db.requests.find(r => r.table === Number(n) && r.kind === kind && !r.done);
+    if (open) return json(res, 200, { ok: true, already: true });
+    const recent = db.requests.filter(r => r.table === Number(n) && now - r.at < 120000);
+    if (recent.length >= 4) throw new HttpErr(429, 'Please give us a moment.');
+    db.requests.push({ id: 'r' + crypto.randomBytes(4).toString('hex'), table: Number(n), kind, at: now, done: false });
+    save(); broadcast('request');
+    return json(res, 200, { ok: true });
   }
 
   /* owner login */
@@ -198,7 +229,25 @@ async function handle(req, res) {
       return json(res, 200, { ok: true }, { 'Set-Cookie': 'sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' });
     }
     if (m === 'GET' && p === '/api/owner/state') {
-      return json(res, 200, { shop: MENU.shop, currency: MENU.currency, currencyAfter: !!MENU.currencyAfter, locale: MENU.locale || 'en-US', menu: MENU.items, orders: db.orders.filter(o => o.status !== 'closed'), soldOut: db.soldOut, tables: Object.keys(db.tables).map(n => ({ n: Number(n), token: db.tables[n] })) });
+      const today = dayKey(Date.now());
+      const done = db.orders.filter(o => o.status !== 'cancelled' && dayKey(o.createdAt) === today);
+      const sold = {};
+      for (const o of done) for (const i of o.items) sold[i.name] = (sold[i.name] || 0) + i.qty;
+      return json(res, 200, {
+        shop: MENU.shop, currency: MENU.currency, currencyAfter: !!MENU.currencyAfter, locale: MENU.locale || 'en-US',
+        menu: MENU.items, soldOut: db.soldOut, paused: !!db.paused,
+        orders: db.orders.filter(o => o.status !== 'closed' && o.status !== 'cancelled'),
+        requests: db.requests.filter(r => !r.done),
+        tables: Object.keys(db.tables).map(n => ({ n: Number(n), token: db.tables[n] })),
+        today: {
+          orders: done.length,
+          takings: done.reduce((s, o) => s + o.total, 0),
+          items: Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 8),
+          recent: db.orders.filter(o => dayKey(o.createdAt) === today)
+                    .sort((a, b) => b.createdAt - a.createdAt).slice(0, 40)
+                    .map(o => ({ id: o.id, table: o.table, total: o.total, status: o.status, createdAt: o.createdAt, items: o.items }))
+        }
+      });
     }
     if (m === 'GET' && p === '/api/owner/qr') {
       const base = String(url.searchParams.get('base') || '').replace(/\/+$/, '');
@@ -230,6 +279,17 @@ async function handle(req, res) {
     if (m === 'POST' && (mm = /^\/api\/owner\/table\/(\d+)\/regenerate$/.exec(p))) {
       if (!db.tables[mm[1]]) throw new HttpErr(404);
       db.tables[mm[1]] = newToken(); save(); broadcast('change'); return json(res, 200, { ok: true });
+    }
+    if (m === 'POST' && (mm = /^\/api\/owner\/request\/(r[0-9a-f]+)\/done$/.exec(p))) {
+      const r = db.requests.find(x => x.id === mm[1]);
+      if (!r) throw new HttpErr(404, 'Request not found.');
+      r.done = true; save(); broadcast('change');
+      return json(res, 200, { ok: true });
+    }
+    if (m === 'POST' && p === '/api/owner/pause') {
+      const body = await readBody(req);
+      db.paused = !!body.paused; save(); broadcast('change');
+      return json(res, 200, { ok: true, paused: db.paused });
     }
     if (m === 'POST' && p === '/api/owner/soldout') {
       const body = await readBody(req);
