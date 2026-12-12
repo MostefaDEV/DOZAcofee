@@ -291,7 +291,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "img": "latte.jpg"
   },
   {
    "id": "fw",
@@ -442,8 +443,73 @@
    ]
   },
   {
+   "id": "lem",
+   "cat": "Cold Drinks",
+   "name": "Fresh Mint Lemonade",
+   "desc": "Lemon, fresh mint and ice, made to order.",
+   "price": 450,
+   "img": "lemonade.jpg",
+   "opts": [
+    {
+     "n": "Ice",
+     "t": "single",
+     "c": [
+      [
+       "With ice",
+       0
+      ],
+      [
+       "No ice",
+       0
+      ]
+     ]
+    },
+    {
+     "n": "Sugar",
+     "t": "single",
+     "c": [
+      [
+       "Normal",
+       0
+      ],
+      [
+       "Less sugar",
+       0
+      ],
+      [
+       "No sugar",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oj",
+   "cat": "Cold Drinks",
+   "name": "Fresh Orange Juice",
+   "desc": "Squeezed to order.",
+   "price": 350,
+   "opts": [
+    {
+     "n": "Ice",
+     "t": "single",
+     "c": [
+      [
+       "With ice",
+       0
+      ],
+      [
+       "No ice",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "chai",
-   "cat": "Tea & Other",
+   "cat": "Tea & Chocolate",
    "name": "Chai Latte",
    "desc": "Spiced tea with steamed milk.",
    "price": 400,
@@ -524,7 +590,7 @@
   },
   {
    "id": "hc",
-   "cat": "Tea & Other",
+   "cat": "Tea & Chocolate",
    "name": "Hot Chocolate",
    "desc": "Thick, sweet and comforting.",
    "price": 380,
@@ -572,23 +638,80 @@
    ]
   },
   {
-   "id": "oj",
-   "cat": "Tea & Other",
-   "name": "Fresh Orange Juice",
-   "desc": "Squeezed to order.",
-   "price": 350,
+   "id": "club",
+   "cat": "Food",
+   "name": "Club Sandwich",
+   "desc": "Toasted bread, chicken, cheese and herb sauce.",
+   "price": 700,
+   "img": "sandwich.jpg",
    "opts": [
     {
-     "n": "Ice",
+     "n": "Side",
      "t": "single",
      "c": [
       [
-       "With ice",
+       "No side",
        0
       ],
       [
-       "No ice",
+       "Fries",
+       200
+      ],
+      [
+       "Side salad",
+       150
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bowl",
+   "cat": "Food",
+   "name": "Salad Bowl",
+   "desc": "Lettuce, tomato, cucumber, egg and dressing.",
+   "price": 800,
+   "img": "salad.jpg",
+   "opts": [
+    {
+     "n": "Add protein",
+     "t": "single",
+     "c": [
+      [
+       "None",
        0
+      ],
+      [
+       "Grilled chicken",
+       300
+      ],
+      [
+       "Tuna",
+       250
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crepe",
+   "cat": "Food",
+   "name": "Savoury Crepe",
+   "desc": "Cheese, tomato and cream, folded and grilled.",
+   "price": 600,
+   "img": "crepe.jpg",
+   "opts": [
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Extra cheese",
+       150
+      ],
+      [
+       "Mushrooms",
+       150
       ]
      ]
     }
@@ -596,7 +719,7 @@
   },
   {
    "id": "cr",
-   "cat": "Bites",
+   "cat": "Sweets",
    "name": "Butter Croissant",
    "desc": "Flaky and golden.",
    "price": 150,
@@ -619,7 +742,7 @@
   },
   {
    "id": "mu",
-   "cat": "Bites",
+   "cat": "Sweets",
    "name": "Chocolate Muffin",
    "desc": "Double chocolate chunk.",
    "price": 200,
@@ -641,35 +764,13 @@
    ]
   },
   {
-   "id": "ck",
-   "cat": "Bites",
-   "name": "Cheesecake Slice",
-   "desc": "Baked, with berry compote.",
+   "id": "choc",
+   "cat": "Sweets",
+   "name": "Chocolate Cake",
+   "desc": "Dark chocolate layers, cut thick.",
    "price": 450,
+   "img": "cake.jpg",
    "opts": []
-  },
-  {
-   "id": "av",
-   "cat": "Bites",
-   "name": "Avocado Toast",
-   "desc": "Sourdough, avocado, chili flakes.",
-   "price": 750,
-   "opts": [
-    {
-     "n": "Extras",
-     "t": "multi",
-     "c": [
-      [
-       "Fried egg",
-       100
-      ],
-      [
-       "Smoked salmon",
-       350
-      ]
-     ]
-    }
-   ]
   }
  ]
 }
