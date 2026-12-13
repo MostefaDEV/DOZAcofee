@@ -4,935 +4,1054 @@
  "currency": "DA",
  "currencyAfter": true,
  "locale": "fr-DZ",
+ "_note": "Items and prices copied from Doza's Yassir listing on 13 Dec 2026. In-shop prices may differ: confirm with the owner. Items shown as Épuisé on Yassir are not included.",
  "items": [
   {
-   "id": "esp",
-   "cat": "Coffee",
+   "id": "espresso",
+   "cat": "Hot drinks",
    "name": "Espresso",
-   "desc": "Short, rich and strong.",
-   "price": 250,
-   "opts": [
-    {
-     "n": "Shots",
-     "t": "single",
-     "c": [
-      [
-       "Single",
-       0
-      ],
-      [
-       "Double",
-       100
-      ]
-     ]
-    },
-    {
-     "n": "Sugar",
-     "t": "single",
-     "c": [
-      [
-       "None",
-       0
-      ],
-      [
-       "1 spoon",
-       0
-      ],
-      [
-       "2 spoons",
-       0
-      ]
-     ]
-    }
-   ]
+   "desc": "",
+   "price": 100,
+   "img": "menu/espresso.webp",
+   "opts": []
   },
   {
-   "id": "ame",
-   "cat": "Coffee",
-   "name": "Americano",
-   "desc": "Espresso topped with hot water.",
-   "price": 300,
-   "opts": [
-    {
-     "n": "Size",
-     "t": "single",
-     "c": [
-      [
-       "Small",
-       0
-      ],
-      [
-       "Medium",
-       50
-      ],
-      [
-       "Large",
-       100
-      ]
-     ]
-    },
-    {
-     "n": "Sugar",
-     "t": "single",
-     "c": [
-      [
-       "None",
-       0
-      ],
-      [
-       "1 spoon",
-       0
-      ],
-      [
-       "2 spoons",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Extras",
-     "t": "multi",
-     "c": [
-      [
-       "Extra shot",
-       100
-      ],
-      [
-       "Vanilla syrup",
-       50
-      ],
-      [
-       "Caramel drizzle",
-       50
-      ]
-     ]
-    }
-   ]
+   "id": "lungo",
+   "cat": "Hot drinks",
+   "name": "Lungo",
+   "desc": "",
+   "price": 100,
+   "img": "menu/lungo.webp",
+   "opts": []
   },
   {
-   "id": "cap",
-   "cat": "Coffee",
-   "name": "Cappuccino",
-   "desc": "Equal parts espresso, milk and foam.",
-   "price": 350,
-   "opts": [
-    {
-     "n": "Size",
-     "t": "single",
-     "c": [
-      [
-       "Small",
-       0
-      ],
-      [
-       "Medium",
-       50
-      ],
-      [
-       "Large",
-       100
-      ]
-     ]
-    },
-    {
-     "n": "Milk",
-     "t": "single",
-     "c": [
-      [
-       "Whole",
-       0
-      ],
-      [
-       "Oat",
-       100
-      ],
-      [
-       "Almond",
-       100
-      ],
-      [
-       "Skimmed",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Sugar",
-     "t": "single",
-     "c": [
-      [
-       "None",
-       0
-      ],
-      [
-       "1 spoon",
-       0
-      ],
-      [
-       "2 spoons",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Extras",
-     "t": "multi",
-     "c": [
-      [
-       "Extra shot",
-       100
-      ],
-      [
-       "Vanilla syrup",
-       50
-      ],
-      [
-       "Caramel drizzle",
-       50
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "lat",
-   "cat": "Coffee",
-   "name": "Latte",
-   "desc": "Smooth espresso with steamed milk.",
-   "price": 400,
-   "opts": [
-    {
-     "n": "Served",
-     "t": "single",
-     "c": [
-      [
-       "Hot",
-       0
-      ],
-      [
-       "Iced",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Size",
-     "t": "single",
-     "c": [
-      [
-       "Small",
-       0
-      ],
-      [
-       "Medium",
-       50
-      ],
-      [
-       "Large",
-       100
-      ]
-     ]
-    },
-    {
-     "n": "Milk",
-     "t": "single",
-     "c": [
-      [
-       "Whole",
-       0
-      ],
-      [
-       "Oat",
-       100
-      ],
-      [
-       "Almond",
-       100
-      ],
-      [
-       "Skimmed",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Sugar",
-     "t": "single",
-     "c": [
-      [
-       "None",
-       0
-      ],
-      [
-       "1 spoon",
-       0
-      ],
-      [
-       "2 spoons",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Extras",
-     "t": "multi",
-     "c": [
-      [
-       "Extra shot",
-       100
-      ],
-      [
-       "Vanilla syrup",
-       50
-      ],
-      [
-       "Caramel drizzle",
-       50
-      ]
-     ]
-    }
-   ],
-   "img": "latte.jpg"
-  },
-  {
-   "id": "fw",
-   "cat": "Coffee",
-   "name": "Flat White",
-   "desc": "Velvety microfoam over a double shot.",
-   "price": 380,
-   "opts": [
-    {
-     "n": "Size",
-     "t": "single",
-     "c": [
-      [
-       "Small",
-       0
-      ],
-      [
-       "Medium",
-       50
-      ],
-      [
-       "Large",
-       100
-      ]
-     ]
-    },
-    {
-     "n": "Milk",
-     "t": "single",
-     "c": [
-      [
-       "Whole",
-       0
-      ],
-      [
-       "Oat",
-       100
-      ],
-      [
-       "Almond",
-       100
-      ],
-      [
-       "Skimmed",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Sugar",
-     "t": "single",
-     "c": [
-      [
-       "None",
-       0
-      ],
-      [
-       "1 spoon",
-       0
-      ],
-      [
-       "2 spoons",
-       0
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "moc",
-   "cat": "Coffee",
-   "name": "Mocha",
-   "desc": "Espresso, chocolate and steamed milk.",
-   "price": 450,
-   "opts": [
-    {
-     "n": "Served",
-     "t": "single",
-     "c": [
-      [
-       "Hot",
-       0
-      ],
-      [
-       "Iced",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Size",
-     "t": "single",
-     "c": [
-      [
-       "Small",
-       0
-      ],
-      [
-       "Medium",
-       50
-      ],
-      [
-       "Large",
-       100
-      ]
-     ]
-    },
-    {
-     "n": "Milk",
-     "t": "single",
-     "c": [
-      [
-       "Whole",
-       0
-      ],
-      [
-       "Oat",
-       100
-      ],
-      [
-       "Almond",
-       100
-      ],
-      [
-       "Skimmed",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Extras",
-     "t": "multi",
-     "c": [
-      [
-       "Extra shot",
-       100
-      ],
-      [
-       "Vanilla syrup",
-       50
-      ],
-      [
-       "Caramel drizzle",
-       50
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "lem",
-   "cat": "Cold Drinks",
-   "name": "Fresh Mint Lemonade",
-   "desc": "Lemon, fresh mint and ice, made to order.",
-   "price": 450,
-   "img": "lemonade.jpg",
-   "opts": [
-    {
-     "n": "Ice",
-     "t": "single",
-     "c": [
-      [
-       "With ice",
-       0
-      ],
-      [
-       "No ice",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Sugar",
-     "t": "single",
-     "c": [
-      [
-       "Normal",
-       0
-      ],
-      [
-       "Less sugar",
-       0
-      ],
-      [
-       "No sugar",
-       0
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "oj",
-   "cat": "Cold Drinks",
-   "name": "Fresh Orange Juice",
-   "desc": "Squeezed to order.",
-   "price": 350,
-   "opts": [
-    {
-     "n": "Ice",
-     "t": "single",
-     "c": [
-      [
-       "With ice",
-       0
-      ],
-      [
-       "No ice",
-       0
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "chai",
-   "cat": "Tea & Chocolate",
-   "name": "Chai Latte",
-   "desc": "Spiced tea with steamed milk.",
-   "price": 400,
-   "opts": [
-    {
-     "n": "Served",
-     "t": "single",
-     "c": [
-      [
-       "Hot",
-       0
-      ],
-      [
-       "Iced",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Size",
-     "t": "single",
-     "c": [
-      [
-       "Small",
-       0
-      ],
-      [
-       "Medium",
-       50
-      ],
-      [
-       "Large",
-       100
-      ]
-     ]
-    },
-    {
-     "n": "Milk",
-     "t": "single",
-     "c": [
-      [
-       "Whole",
-       0
-      ],
-      [
-       "Oat",
-       100
-      ],
-      [
-       "Almond",
-       100
-      ],
-      [
-       "Skimmed",
-       0
-      ]
-     ]
-    },
-    {
-     "n": "Sugar",
-     "t": "single",
-     "c": [
-      [
-       "None",
-       0
-      ],
-      [
-       "1 spoon",
-       0
-      ],
-      [
-       "2 spoons",
-       0
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "hc",
-   "cat": "Tea & Chocolate",
-   "name": "Hot Chocolate",
-   "desc": "Thick, sweet and comforting.",
-   "price": 380,
-   "opts": [
-    {
-     "n": "Size",
-     "t": "single",
-     "c": [
-      [
-       "Small",
-       0
-      ],
-      [
-       "Medium",
-       50
-      ],
-      [
-       "Large",
-       100
-      ]
-     ]
-    },
-    {
-     "n": "Milk",
-     "t": "single",
-     "c": [
-      [
-       "Whole",
-       0
-      ],
-      [
-       "Oat",
-       100
-      ],
-      [
-       "Almond",
-       100
-      ],
-      [
-       "Skimmed",
-       0
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "club",
-   "cat": "Food",
-   "name": "Club Sandwich",
-   "desc": "Toasted bread, chicken, cheese and herb sauce.",
-   "price": 700,
-   "img": "sandwich.jpg",
-   "opts": [
-    {
-     "n": "Side",
-     "t": "single",
-     "c": [
-      [
-       "No side",
-       0
-      ],
-      [
-       "Fries",
-       200
-      ],
-      [
-       "Side salad",
-       150
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "bowl",
-   "cat": "Food",
-   "name": "Salad Bowl",
-   "desc": "Lettuce, tomato, cucumber, egg and dressing.",
-   "price": 800,
-   "img": "salad.jpg",
-   "opts": [
-    {
-     "n": "Add protein",
-     "t": "single",
-     "c": [
-      [
-       "None",
-       0
-      ],
-      [
-       "Grilled chicken",
-       300
-      ],
-      [
-       "Tuna",
-       250
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "crepe",
-   "cat": "Food",
-   "name": "Savoury Crepe",
-   "desc": "Cheese, tomato and cream, folded and grilled.",
-   "price": 600,
-   "img": "crepe.jpg",
-   "opts": [
-    {
-     "n": "Extras",
-     "t": "multi",
-     "c": [
-      [
-       "Extra cheese",
-       150
-      ],
-      [
-       "Mushrooms",
-       150
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cr",
-   "cat": "Sweets",
-   "name": "Butter Croissant",
-   "desc": "Flaky and golden.",
-   "price": 150,
-   "opts": [
-    {
-     "n": "Warm it up?",
-     "t": "single",
-     "c": [
-      [
-       "Yes",
-       0
-      ],
-      [
-       "No",
-       0
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "id": "mu",
-   "cat": "Sweets",
-   "name": "Chocolate Muffin",
-   "desc": "Double chocolate chunk.",
+   "id": "double-shot",
+   "cat": "Hot drinks",
+   "name": "Double shot",
+   "desc": "",
    "price": 200,
+   "img": "menu/lungo.webp",
+   "opts": []
+  },
+  {
+   "id": "americano",
+   "cat": "Hot drinks",
+   "name": "Americano",
+   "desc": "",
+   "price": 100,
+   "img": "menu/lungo.webp",
+   "opts": []
+  },
+  {
+   "id": "latte",
+   "cat": "Hot drinks",
+   "name": "Latte",
+   "desc": "",
+   "price": 250,
+   "img": "menu/latte.webp",
+   "opts": []
+  },
+  {
+   "id": "cappuccino",
+   "cat": "Hot drinks",
+   "name": "Cappuccino",
+   "desc": "",
+   "price": 300,
+   "img": "menu/cappuccino.webp",
+   "opts": []
+  },
+  {
+   "id": "mocha",
+   "cat": "Hot drinks",
+   "name": "Mocha",
+   "desc": "",
+   "price": 350,
+   "img": "menu/mocha.webp",
+   "opts": []
+  },
+  {
+   "id": "spanish-coffee",
+   "cat": "Hot drinks",
+   "name": "Spanish coffee",
+   "desc": "",
+   "price": 350,
+   "img": "menu/spanish-coffee.webp",
+   "opts": []
+  },
+  {
+   "id": "pistachio-coffee",
+   "cat": "Hot drinks",
+   "name": "Pistachio coffee",
+   "desc": "",
+   "price": 300,
+   "img": "menu/pistachio-coffee.webp",
+   "opts": []
+  },
+  {
+   "id": "chocolat-chaud",
+   "cat": "Hot drinks",
+   "name": "Hot chocolate",
+   "desc": "",
+   "price": 350,
+   "img": "menu/chocolat-chaud.webp",
+   "opts": []
+  },
+  {
+   "id": "lait-de-poule",
+   "cat": "Hot drinks",
+   "name": "Eggnog",
+   "desc": "",
+   "price": 450,
+   "img": "menu/lait-de-poule.webp",
+   "opts": []
+  },
+  {
+   "id": "the-infusion",
+   "cat": "Hot drinks",
+   "name": "Infused tea",
+   "desc": "",
+   "price": 150,
+   "img": "menu/the-infusion.webp",
+   "opts": []
+  },
+  {
+   "id": "the-lipton",
+   "cat": "Hot drinks",
+   "name": "Lipton tea",
+   "desc": "",
+   "price": 300,
+   "img": "menu/the-lipton.webp",
+   "opts": []
+  },
+  {
+   "id": "tisane",
+   "cat": "Hot drinks",
+   "name": "Herbal tea",
+   "desc": "",
+   "price": 150,
+   "img": "menu/tisane.webp",
+   "opts": []
+  },
+  {
+   "id": "caps",
+   "cat": "Capsule coffee",
+   "name": "Caps",
+   "desc": "",
+   "price": 150,
+   "img": "menu/caps.webp",
+   "opts": []
+  },
+  {
+   "id": "l-or",
+   "cat": "Capsule coffee",
+   "name": "L'Or",
+   "desc": "",
+   "price": 250,
+   "img": "menu/caps.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-coffee-caramel",
+   "cat": "Iced coffee & iced latte",
+   "name": "Caramel iced coffee",
+   "desc": "",
+   "price": 400,
+   "img": "menu/ice-coffee-caramel.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-coffee-vanille",
+   "cat": "Iced coffee & iced latte",
+   "name": "Vanilla iced coffee",
+   "desc": "",
+   "price": 400,
+   "img": "menu/ice-coffee-vanille.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-coffee-noisette",
+   "cat": "Iced coffee & iced latte",
+   "name": "Hazelnut iced coffee",
+   "desc": "",
+   "price": 400,
+   "img": "menu/ice-coffee-noisette.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-coffee-chocolat",
+   "cat": "Iced coffee & iced latte",
+   "name": "Chocolate iced coffee",
+   "desc": "",
+   "price": 450,
+   "img": "menu/ice-coffee-chocolat.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-coffee-pistache",
+   "cat": "Iced coffee & iced latte",
+   "name": "Pistachio iced coffee",
+   "desc": "",
+   "price": 500,
+   "img": "menu/ice-coffee-pistache.webp",
+   "opts": []
+  },
+  {
+   "id": "frappuccino-vanille",
+   "cat": "Frappuccino",
+   "name": "Vanilla frappuccino",
+   "desc": "",
+   "price": 450,
+   "img": "menu/frappuccino-vanille.webp",
+   "opts": []
+  },
+  {
+   "id": "frappuccino-caramel",
+   "cat": "Frappuccino",
+   "name": "Caramel frappuccino",
+   "desc": "",
+   "price": 450,
+   "img": "menu/frappuccino-caramel.webp",
+   "opts": []
+  },
+  {
+   "id": "frappuccino-noisette",
+   "cat": "Frappuccino",
+   "name": "Hazelnut frappuccino",
+   "desc": "",
+   "price": 450,
+   "img": "menu/frappuccino-noisette.webp",
+   "opts": []
+  },
+  {
+   "id": "frappuccino-fruits-rouges",
+   "cat": "Frappuccino",
+   "name": "Red berry frappuccino",
+   "desc": "",
+   "price": 450,
+   "img": "menu/frappuccino-fruits-rouges.webp",
+   "opts": []
+  },
+  {
+   "id": "matcha-ube-classique",
+   "cat": "Matcha & ube",
+   "name": "Classic matcha / ube",
+   "desc": "",
+   "price": 550,
+   "img": "menu/matcha-ube-classique.webp",
+   "opts": []
+  },
+  {
+   "id": "matcha-ube-fraise",
+   "cat": "Matcha & ube",
+   "name": "Strawberry matcha / ube",
+   "desc": "",
+   "price": 650,
+   "img": "menu/matcha-ube-fraise.webp",
+   "opts": []
+  },
+  {
+   "id": "matcha-ube-fruits-rouges",
+   "cat": "Matcha & ube",
+   "name": "Red berry matcha / ube",
+   "desc": "",
+   "price": 650,
+   "img": "menu/matcha-ube-fruits-rouges.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-tea-citron",
+   "cat": "Iced tea",
+   "name": "Lemon iced tea",
+   "desc": "",
+   "price": 400,
+   "img": "menu/ice-tea-citron.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-tea-peche",
+   "cat": "Iced tea",
+   "name": "Peach iced tea",
+   "desc": "",
+   "price": 450,
+   "img": "menu/ice-tea-peche.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-tea-mango",
+   "cat": "Iced tea",
+   "name": "Mango iced tea",
+   "desc": "",
+   "price": 450,
+   "img": "menu/ice-tea-mango.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-tea-pasteque",
+   "cat": "Iced tea",
+   "name": "Watermelon iced tea",
+   "desc": "",
+   "price": 450,
+   "img": "menu/ice-tea-pasteque.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-tea-kiwi",
+   "cat": "Iced tea",
+   "name": "Kiwi iced tea",
+   "desc": "",
+   "price": 450,
+   "img": "menu/ice-tea-kiwi.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-tea-fruits-rouges",
+   "cat": "Iced tea",
+   "name": "Red berry iced tea",
+   "desc": "",
+   "price": 450,
+   "img": "menu/ice-tea-fruits-rouges.webp",
+   "opts": []
+  },
+  {
+   "id": "ice-tea-tropical",
+   "cat": "Iced tea",
+   "name": "Tropical iced tea",
+   "desc": "",
+   "price": 500,
+   "img": "menu/ice-tea-tropical.webp",
+   "opts": []
+  },
+  {
+   "id": "jus-d-orange",
+   "cat": "Fresh juices",
+   "name": "Orange juice",
+   "desc": "",
+   "price": 350,
+   "img": "menu/jus-d-orange.webp",
+   "opts": []
+  },
+  {
+   "id": "jus-de-citron",
+   "cat": "Fresh juices",
+   "name": "Lemon juice",
+   "desc": "",
+   "price": 350,
+   "img": "menu/jus-de-citron.webp",
+   "opts": []
+  },
+  {
+   "id": "citronnade",
+   "cat": "Fresh juices",
+   "name": "Lemonade",
+   "desc": "",
+   "price": 400,
+   "img": "menu/citronnade.webp",
+   "opts": []
+  },
+  {
+   "id": "cocktail",
+   "cat": "Fresh juices",
+   "name": "Fruit cocktail",
+   "desc": "",
+   "price": 500,
+   "img": "menu/cocktail.webp",
+   "opts": []
+  },
+  {
+   "id": "smoothie-tropical",
+   "cat": "Smoothies",
+   "name": "Tropical smoothie",
+   "desc": "",
+   "price": 450,
+   "img": "menu/smoothie-tropical.webp",
+   "opts": []
+  },
+  {
+   "id": "smoothie-blueberry",
+   "cat": "Smoothies",
+   "name": "Blueberry smoothie",
+   "desc": "",
+   "price": 450,
+   "img": "menu/smoothie-tropical.webp",
+   "opts": []
+  },
+  {
+   "id": "smoothie-fruits-rouges",
+   "cat": "Smoothies",
+   "name": "Red berry smoothie",
+   "desc": "",
+   "price": 450,
+   "img": "menu/smoothie-tropical.webp",
+   "opts": []
+  },
+  {
+   "id": "smoothie-fraise",
+   "cat": "Smoothies",
+   "name": "Strawberry smoothie",
+   "desc": "",
+   "price": 500,
+   "img": "menu/smoothie-tropical.webp",
+   "opts": []
+  },
+  {
+   "id": "smoothie-banane",
+   "cat": "Smoothies",
+   "name": "Banana smoothie",
+   "desc": "",
+   "price": 500,
+   "img": "menu/smoothie-tropical.webp",
+   "opts": []
+  },
+  {
+   "id": "mojito-virgin",
+   "cat": "Mojitos",
+   "name": "Virgin mojito",
+   "desc": "",
+   "price": 400,
+   "img": "menu/mojito-virgin.webp",
+   "opts": []
+  },
+  {
+   "id": "mojito-classique",
+   "cat": "Mojitos",
+   "name": "Classic mojito",
+   "desc": "",
+   "price": 450,
+   "img": "menu/mojito-classique.webp",
+   "opts": []
+  },
+  {
+   "id": "mojito-peche",
+   "cat": "Mojitos",
+   "name": "Peach mojito",
+   "desc": "",
+   "price": 450,
+   "img": "menu/mojito-peche.webp",
+   "opts": []
+  },
+  {
+   "id": "mojito-red",
+   "cat": "Mojitos",
+   "name": "Red mojito",
+   "desc": "",
+   "price": 450,
+   "img": "menu/mojito-red.webp",
+   "opts": []
+  },
+  {
+   "id": "mojito-blue",
+   "cat": "Mojitos",
+   "name": "Blue mojito",
+   "desc": "",
+   "price": 450,
+   "img": "menu/mojito-blue.webp",
+   "opts": []
+  },
+  {
+   "id": "mojito-mango",
+   "cat": "Mojitos",
+   "name": "Mango mojito",
+   "desc": "",
+   "price": 450,
+   "img": "menu/mojito-mango.webp",
+   "opts": []
+  },
+  {
+   "id": "mojito-pasteque",
+   "cat": "Mojitos",
+   "name": "Watermelon mojito",
+   "desc": "",
+   "price": 450,
+   "img": "menu/mojito-pasteque.webp",
+   "opts": []
+  },
+  {
+   "id": "mojito-fruit-rouge",
+   "cat": "Mojitos",
+   "name": "Red berry mojito",
+   "desc": "",
+   "price": 450,
+   "img": "menu/mojito-fruit-rouge.webp",
+   "opts": []
+  },
+  {
+   "id": "mojito-energy",
+   "cat": "Mojitos",
+   "name": "Energy mojito",
+   "desc": "",
+   "price": 550,
+   "img": "menu/mojito-energy.webp",
+   "opts": []
+  },
+  {
+   "id": "mocktail-sunset",
+   "cat": "Mocktails",
+   "name": "Sunset mocktail",
+   "desc": "",
+   "price": 500,
+   "img": "menu/mocktail-sunset.webp",
+   "opts": []
+  },
+  {
+   "id": "mocktail-pina-colada",
+   "cat": "Mocktails",
+   "name": "Piña Colada mocktail",
+   "desc": "",
+   "price": 500,
+   "img": "menu/mocktail-pina-colada.webp",
+   "opts": []
+  },
+  {
+   "id": "mocktail-pink-lady",
+   "cat": "Mocktails",
+   "name": "Pink Lady mocktail",
+   "desc": "",
+   "price": 500,
+   "img": "menu/mocktail-pink-lady.webp",
+   "opts": []
+  },
+  {
+   "id": "mocktail-blue-lagoon",
+   "cat": "Mocktails",
+   "name": "Blue Lagoon mocktail",
+   "desc": "",
+   "price": 500,
+   "img": "menu/mocktail-blue-lagoon.webp",
+   "opts": []
+  },
+  {
+   "id": "mocktail-bora-bora",
+   "cat": "Mocktails",
+   "name": "Bora Bora mocktail",
+   "desc": "",
+   "price": 500,
+   "img": "menu/mocktail-bora-bora.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-chocolat",
+   "cat": "Milkshakes",
+   "name": "Chocolate milkshake",
+   "desc": "",
+   "price": 450,
+   "img": "menu/milkshake-chocolat.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-banane",
+   "cat": "Milkshakes",
+   "name": "Banana milkshake",
+   "desc": "",
+   "price": 450,
+   "img": "menu/milkshake-banane.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-caramel",
+   "cat": "Milkshakes",
+   "name": "Caramel milkshake",
+   "desc": "",
+   "price": 500,
+   "img": "menu/milkshake-caramel.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-vanille",
+   "cat": "Milkshakes",
+   "name": "Vanilla milkshake",
+   "desc": "",
+   "price": 500,
+   "img": "menu/milkshake-vanille.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-noisette",
+   "cat": "Milkshakes",
+   "name": "Hazelnut milkshake",
+   "desc": "",
+   "price": 500,
+   "img": "menu/milkshake-noisette.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-pistache",
+   "cat": "Milkshakes",
+   "name": "Pistachio milkshake",
+   "desc": "",
+   "price": 500,
+   "img": "menu/milkshake-pistache.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-cookies",
+   "cat": "Milkshakes",
+   "name": "Cookies milkshake",
+   "desc": "",
+   "price": 500,
+   "img": "menu/milkshake-cookies.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-nutella",
+   "cat": "Milkshakes",
+   "name": "Nutella milkshake",
+   "desc": "",
+   "price": 550,
+   "img": "menu/milkshake-nutella.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-lotus",
+   "cat": "Milkshakes",
+   "name": "Lotus milkshake",
+   "desc": "",
+   "price": 600,
+   "img": "menu/milkshake-lotus.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-oreo",
+   "cat": "Milkshakes",
+   "name": "Oreo milkshake",
+   "desc": "",
+   "price": 600,
+   "img": "menu/milkshake-oreo.webp",
+   "opts": []
+  },
+  {
+   "id": "milkshake-bueno",
+   "cat": "Milkshakes",
+   "name": "Bueno milkshake",
+   "desc": "",
+   "price": 600,
+   "img": "menu/milkshake-bueno.webp",
+   "opts": []
+  },
+  {
+   "id": "cookies",
+   "cat": "Cakes",
+   "name": "Cookies",
+   "desc": "",
+   "price": 250,
+   "img": "menu/cookies.webp",
    "opts": [
     {
-     "n": "Warm it up?",
-     "t": "single",
+     "n": "Extras",
+     "t": "multi",
      "c": [
       [
-       "Yes",
-       0
+       "Scoop of ice cream",
+       100
       ],
       [
-       "No",
-       0
+       "Banana",
+       150
+      ],
+      [
+       "Flavour",
+       150
+      ],
+      [
+       "Whipped cream",
+       150
       ]
      ]
     }
    ]
   },
   {
-   "id": "choc",
-   "cat": "Sweets",
-   "name": "Chocolate Cake",
-   "desc": "Dark chocolate layers, cut thick.",
+   "id": "fondant",
+   "cat": "Cakes",
+   "name": "Chocolate fondant",
+   "desc": "",
+   "price": 350,
+   "img": "menu/fondant.webp",
+   "opts": [
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Scoop of ice cream",
+       100
+      ],
+      [
+       "Banana",
+       150
+      ],
+      [
+       "Flavour",
+       150
+      ],
+      [
+       "Whipped cream",
+       150
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brownies",
+   "cat": "Cakes",
+   "name": "Brownies",
+   "desc": "",
+   "price": 350,
+   "img": "menu/brownies.webp",
+   "opts": [
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Scoop of ice cream",
+       100
+      ],
+      [
+       "Banana",
+       150
+      ],
+      [
+       "Flavour",
+       150
+      ],
+      [
+       "Whipped cream",
+       150
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tiramisu",
+   "cat": "Cakes",
+   "name": "Tiramisu",
+   "desc": "",
    "price": 450,
-   "img": "cake.jpg",
+   "img": "menu/tiramisu.webp",
+   "opts": [
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Scoop of ice cream",
+       100
+      ],
+      [
+       "Banana",
+       150
+      ],
+      [
+       "Flavour",
+       150
+      ],
+      [
+       "Whipped cream",
+       150
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "matilda",
+   "cat": "Cakes",
+   "name": "Matilda cake",
+   "desc": "",
+   "price": 500,
+   "img": "menu/matilda.webp",
+   "opts": [
+    {
+     "n": "Extras",
+     "t": "multi",
+     "c": [
+      [
+       "Scoop of ice cream",
+       100
+      ],
+      [
+       "Banana",
+       150
+      ],
+      [
+       "Flavour",
+       150
+      ],
+      [
+       "Whipped cream",
+       150
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eau-minerale",
+   "cat": "Cold drinks",
+   "name": "Still water",
+   "desc": "",
+   "price": 50,
+   "img": "menu/eau-minerale.webp",
+   "opts": []
+  },
+  {
+   "id": "eau-petillante",
+   "cat": "Cold drinks",
+   "name": "Sparkling water",
+   "desc": "",
+   "price": 100,
+   "img": "menu/eau-petillante.webp",
+   "opts": []
+  },
+  {
+   "id": "soda",
+   "cat": "Cold drinks",
+   "name": "Soda",
+   "desc": "",
+   "price": 150,
+   "img": "menu/soda.webp",
+   "opts": []
+  },
+  {
+   "id": "jus-canettes",
+   "cat": "Cold drinks",
+   "name": "Canned juice",
+   "desc": "",
+   "price": 150,
+   "opts": []
+  },
+  {
+   "id": "orangina",
+   "cat": "Cold drinks",
+   "name": "Orangina",
+   "desc": "",
+   "price": 200,
+   "img": "menu/orangina.webp",
+   "opts": []
+  },
+  {
+   "id": "red-bull",
+   "cat": "Cold drinks",
+   "name": "Red Bull",
+   "desc": "",
+   "price": 750,
+   "img": "menu/red-bull.webp",
+   "opts": []
+  },
+  {
+   "id": "monster",
+   "cat": "Cold drinks",
+   "name": "Monster",
+   "desc": "",
+   "price": 900,
+   "img": "menu/monster.webp",
    "opts": []
   }
  ],
  "translations": {
   "fr": {
-   "Coffee": "Café",
-   "Cold Drinks": "Boissons fraîches",
-   "Tea & Chocolate": "Thé et chocolat",
-   "Food": "Plats",
-   "Sweets": "Desserts",
-   "Espresso": "Expresso",
-   "Americano": "Américano",
-   "Cappuccino": "Cappuccino",
-   "Latte": "Latte",
-   "Flat White": "Flat White",
-   "Mocha": "Moka",
-   "Fresh Mint Lemonade": "Citronnade à la menthe",
-   "Fresh Orange Juice": "Jus d'orange pressé",
-   "Chai Latte": "Chai latte",
-   "Hot Chocolate": "Chocolat chaud",
-   "Club Sandwich": "Club sandwich",
-   "Salad Bowl": "Salade composée",
-   "Savoury Crepe": "Crêpe salée",
-   "Butter Croissant": "Croissant au beurre",
-   "Chocolate Muffin": "Muffin au chocolat",
-   "Chocolate Cake": "Gâteau au chocolat",
-   "Short, rich and strong.": "Court, riche et corsé.",
-   "Espresso topped with hot water.": "Expresso allongé à l'eau chaude.",
-   "Equal parts espresso, milk and foam.": "Expresso, lait et mousse à parts égales.",
-   "Smooth espresso with steamed milk.": "Expresso doux et lait vapeur.",
-   "Velvety microfoam over a double shot.": "Micromousse veloutée sur un double expresso.",
-   "Espresso, chocolate and steamed milk.": "Expresso, chocolat et lait vapeur.",
-   "Lemon, fresh mint and ice, made to order.": "Citron, menthe fraîche et glaçons, préparée à la commande.",
-   "Squeezed to order.": "Pressé à la commande.",
-   "Spiced tea with steamed milk.": "Thé épicé et lait vapeur.",
-   "Thick, sweet and comforting.": "Épais, sucré et réconfortant.",
-   "Toasted bread, chicken, cheese and herb sauce.": "Pain grillé, poulet, fromage et sauce aux herbes.",
-   "Lettuce, tomato, cucumber, egg and dressing.": "Laitue, tomate, concombre, œuf et vinaigrette.",
-   "Cheese, tomato and cream, folded and grilled.": "Fromage, tomate et crème, pliée et grillée.",
-   "Flaky and golden.": "Feuilleté et doré.",
-   "Double chocolate chunk.": "Double pépites de chocolat.",
-   "Dark chocolate layers, cut thick.": "Couches de chocolat noir, part généreuse.",
-   "Size": "Taille",
-   "Small": "Petit",
-   "Medium": "Moyen",
-   "Large": "Grand",
-   "Milk": "Lait",
-   "Whole": "Entier",
-   "Oat": "Avoine",
-   "Almond": "Amande",
-   "Skimmed": "Écrémé",
-   "Sugar": "Sucre",
-   "None": "Sans",
-   "1 spoon": "1 sucre",
-   "2 spoons": "2 sucres",
-   "Normal": "Normal",
-   "Less sugar": "Moins sucré",
-   "No sugar": "Sans sucre",
-   "Served": "Service",
-   "Hot": "Chaud",
-   "Iced": "Glacé",
+   "Hot drinks": "Boissons chaudes",
+   "Capsule coffee": "Café capsules",
+   "Iced coffee & iced latte": "Ice coffee & ice latte",
+   "Frappuccino": "Frappuccino",
+   "Matcha & ube": "Matcha & ube",
+   "Iced tea": "Ice tea",
+   "Fresh juices": "Jus pressés",
+   "Smoothies": "Smoothies",
+   "Mojitos": "Mojitos",
+   "Mocktails": "Mocktails",
+   "Milkshakes": "Milkshakes",
+   "Cakes": "Gâteaux",
+   "Cold drinks": "Boissons fraîches",
+   "Scoop of ice cream": "Boule de glace",
+   "Banana": "Banane",
+   "Flavour": "Arôme",
+   "Whipped cream": "Chantilly",
    "Extras": "Suppléments",
-   "Extra shot": "Dose supplémentaire",
-   "Vanilla syrup": "Sirop vanille",
-   "Caramel drizzle": "Filet de caramel",
-   "Shots": "Doses",
-   "Single": "Simple",
-   "Double": "Double",
-   "Ice": "Glaçons",
-   "With ice": "Avec glaçons",
-   "No ice": "Sans glaçons",
-   "Warm it up?": "Réchauffé ?",
-   "Yes": "Oui",
-   "No": "Non",
-   "Side": "Accompagnement",
-   "No side": "Sans accompagnement",
-   "Fries": "Frites",
-   "Side salad": "Petite salade",
-   "Add protein": "Ajouter une protéine",
-   "Grilled chicken": "Poulet grillé",
-   "Tuna": "Thon",
-   "Extra cheese": "Extra fromage",
-   "Mushrooms": "Champignons"
+   "Espresso": "Espresso",
+   "Lungo": "Lungo",
+   "Double shot": "Double shot",
+   "Americano": "Americano",
+   "Latte": "Latte",
+   "Cappuccino": "Cappuccino",
+   "Mocha": "Mocha",
+   "Spanish coffee": "Spanish coffee",
+   "Pistachio coffee": "Pistachio coffee",
+   "Hot chocolate": "Chocolat chaud",
+   "Eggnog": "Lait de poule",
+   "Infused tea": "Thé infusion",
+   "Lipton tea": "Thé Lipton",
+   "Herbal tea": "Tisane",
+   "Caps": "Caps",
+   "L'Or": "L'Or",
+   "Caramel iced coffee": "Ice coffee caramel",
+   "Vanilla iced coffee": "Ice coffee vanille",
+   "Hazelnut iced coffee": "Ice coffee noisette",
+   "Chocolate iced coffee": "Ice coffee chocolat",
+   "Pistachio iced coffee": "Ice coffee pistache",
+   "Vanilla frappuccino": "Frappuccino vanille",
+   "Caramel frappuccino": "Frappuccino caramel",
+   "Hazelnut frappuccino": "Frappuccino noisette",
+   "Red berry frappuccino": "Frappuccino fruits rouges",
+   "Classic matcha / ube": "Matcha / ube classique",
+   "Strawberry matcha / ube": "Matcha / ube fraise",
+   "Red berry matcha / ube": "Matcha / ube fruits rouges",
+   "Lemon iced tea": "Ice tea citron",
+   "Peach iced tea": "Ice tea pêche",
+   "Mango iced tea": "Ice tea mangue",
+   "Watermelon iced tea": "Ice tea pastèque",
+   "Kiwi iced tea": "Ice tea kiwi",
+   "Red berry iced tea": "Ice tea fruits rouges",
+   "Tropical iced tea": "Ice tea tropical",
+   "Orange juice": "Jus d'orange",
+   "Lemon juice": "Jus de citron",
+   "Lemonade": "Citronnade",
+   "Fruit cocktail": "Cocktail de fruits",
+   "Tropical smoothie": "Smoothie tropical",
+   "Blueberry smoothie": "Smoothie myrtille",
+   "Red berry smoothie": "Smoothie fruits rouges",
+   "Strawberry smoothie": "Smoothie fraise",
+   "Banana smoothie": "Smoothie banane",
+   "Virgin mojito": "Mojito virgin",
+   "Classic mojito": "Mojito classique",
+   "Peach mojito": "Mojito pêche",
+   "Red mojito": "Mojito red",
+   "Blue mojito": "Mojito blue",
+   "Mango mojito": "Mojito mangue",
+   "Watermelon mojito": "Mojito pastèque",
+   "Red berry mojito": "Mojito fruits rouges",
+   "Energy mojito": "Mojito energy",
+   "Sunset mocktail": "Mocktail Sunset",
+   "Piña Colada mocktail": "Mocktail Piña Colada",
+   "Pink Lady mocktail": "Mocktail Pink Lady",
+   "Blue Lagoon mocktail": "Mocktail Blue Lagoon",
+   "Bora Bora mocktail": "Mocktail Bora Bora",
+   "Chocolate milkshake": "Milkshake chocolat",
+   "Banana milkshake": "Milkshake banane",
+   "Caramel milkshake": "Milkshake caramel",
+   "Vanilla milkshake": "Milkshake vanille",
+   "Hazelnut milkshake": "Milkshake noisette",
+   "Pistachio milkshake": "Milkshake pistache",
+   "Cookies milkshake": "Milkshake cookies",
+   "Nutella milkshake": "Milkshake Nutella",
+   "Lotus milkshake": "Milkshake Lotus",
+   "Oreo milkshake": "Milkshake Oreo",
+   "Bueno milkshake": "Milkshake Bueno",
+   "Cookies": "Cookies",
+   "Chocolate fondant": "Fondant au chocolat",
+   "Brownies": "Brownies",
+   "Tiramisu": "Tiramisu",
+   "Matilda cake": "Matilda",
+   "Still water": "Eau minérale",
+   "Sparkling water": "Eau pétillante",
+   "Soda": "Soda",
+   "Canned juice": "Jus en canette",
+   "Orangina": "Orangina",
+   "Red Bull": "Red Bull",
+   "Monster": "Monster"
   },
   "ar": {
-   "Coffee": "قهوة",
-   "Cold Drinks": "مشروبات باردة",
-   "Tea & Chocolate": "شاي وشوكولاتة",
-   "Food": "مأكولات",
-   "Sweets": "حلويات",
-   "Espresso": "إسبريسو",
-   "Americano": "أمريكانو",
-   "Cappuccino": "كابتشينو",
-   "Latte": "لاتيه",
-   "Flat White": "فلات وايت",
-   "Mocha": "موكا",
-   "Fresh Mint Lemonade": "ليموناضة بالنعناع",
-   "Fresh Orange Juice": "عصير برتقال طازج",
-   "Chai Latte": "شاي لاتيه",
-   "Hot Chocolate": "شوكولاتة ساخنة",
-   "Club Sandwich": "كلوب ساندويتش",
-   "Salad Bowl": "سلطة مشكّلة",
-   "Savoury Crepe": "كريب مالح",
-   "Butter Croissant": "كرواسان بالزبدة",
-   "Chocolate Muffin": "مافن بالشوكولاتة",
-   "Chocolate Cake": "كيك الشوكولاتة",
-   "Short, rich and strong.": "قصير وغني وقوي.",
-   "Espresso topped with hot water.": "إسبريسو مع ماء ساخن.",
-   "Equal parts espresso, milk and foam.": "إسبريسو وحليب ورغوة بأجزاء متساوية.",
-   "Smooth espresso with steamed milk.": "إسبريسو ناعم مع حليب مبخّر.",
-   "Velvety microfoam over a double shot.": "رغوة ناعمة فوق جرعة مزدوجة.",
-   "Espresso, chocolate and steamed milk.": "إسبريسو وشوكولاتة وحليب مبخّر.",
-   "Lemon, fresh mint and ice, made to order.": "ليمون ونعناع طازج وثلج، تُحضَّر عند الطلب.",
-   "Squeezed to order.": "يُعصر عند الطلب.",
-   "Spiced tea with steamed milk.": "شاي بالبهارات مع حليب مبخّر.",
-   "Thick, sweet and comforting.": "كثيفة وحلوة ومريحة.",
-   "Toasted bread, chicken, cheese and herb sauce.": "خبز محمّص ودجاج وجبن وصلصة أعشاب.",
-   "Lettuce, tomato, cucumber, egg and dressing.": "خس وطماطم وخيار وبيض وصلصة.",
-   "Cheese, tomato and cream, folded and grilled.": "جبن وطماطم وكريمة، مطوية ومشوية.",
-   "Flaky and golden.": "هشّ وذهبي.",
-   "Double chocolate chunk.": "قطع شوكولاتة مضاعفة.",
-   "Dark chocolate layers, cut thick.": "طبقات شوكولاتة داكنة، شريحة سميكة.",
-   "Size": "الحجم",
-   "Small": "صغير",
-   "Medium": "وسط",
-   "Large": "كبير",
-   "Milk": "الحليب",
-   "Whole": "كامل الدسم",
-   "Oat": "شوفان",
-   "Almond": "لوز",
-   "Skimmed": "خالي الدسم",
-   "Sugar": "السكر",
-   "None": "بدون",
-   "1 spoon": "ملعقة",
-   "2 spoons": "ملعقتان",
-   "Normal": "عادي",
-   "Less sugar": "سكر أقل",
-   "No sugar": "بدون سكر",
-   "Served": "التقديم",
-   "Hot": "ساخن",
-   "Iced": "مثلج",
+   "Hot drinks": "مشروبات ساخنة",
+   "Capsule coffee": "قهوة الكبسولات",
+   "Iced coffee & iced latte": "قهوة مثلجة",
+   "Frappuccino": "فرابتشينو",
+   "Matcha & ube": "ماتشا وأوبي",
+   "Iced tea": "آيس تي",
+   "Fresh juices": "عصائر طازجة",
+   "Smoothies": "سموذي",
+   "Mojitos": "موهيتو",
+   "Mocktails": "موكتيل",
+   "Milkshakes": "ميلك شيك",
+   "Cakes": "كعك",
+   "Cold drinks": "مشروبات باردة",
+   "Scoop of ice cream": "كرة مثلجات",
+   "Banana": "موز",
+   "Flavour": "نكهة",
+   "Whipped cream": "كريمة شانتيي",
    "Extras": "إضافات",
-   "Extra shot": "جرعة إضافية",
-   "Vanilla syrup": "شراب الفانيليا",
-   "Caramel drizzle": "كراميل",
-   "Shots": "الجرعات",
-   "Single": "مفردة",
-   "Double": "مزدوجة",
-   "Ice": "الثلج",
-   "With ice": "بالثلج",
-   "No ice": "بدون ثلج",
-   "Warm it up?": "نسخّنه؟",
-   "Yes": "نعم",
-   "No": "لا",
-   "Side": "طبق جانبي",
-   "No side": "بدون",
-   "Fries": "بطاطا مقلية",
-   "Side salad": "سلطة صغيرة",
-   "Add protein": "إضافة بروتين",
-   "Grilled chicken": "دجاج مشوي",
-   "Tuna": "تونة",
-   "Extra cheese": "جبن إضافي",
-   "Mushrooms": "فطر"
+   "Espresso": "إسبريسو",
+   "Lungo": "لونغو",
+   "Double shot": "دبل شوت",
+   "Americano": "أمريكانو",
+   "Latte": "لاتيه",
+   "Cappuccino": "كابتشينو",
+   "Mocha": "موكا",
+   "Spanish coffee": "قهوة إسبانية",
+   "Pistachio coffee": "قهوة بالفستق",
+   "Hot chocolate": "شوكولاتة ساخنة",
+   "Eggnog": "حليب بالبيض",
+   "Infused tea": "شاي منقوع",
+   "Lipton tea": "شاي ليبتون",
+   "Herbal tea": "شاي أعشاب",
+   "Caps": "كابس",
+   "L'Or": "لور",
+   "Caramel iced coffee": "قهوة مثلجة بالكراميل",
+   "Vanilla iced coffee": "قهوة مثلجة بالفانيليا",
+   "Hazelnut iced coffee": "قهوة مثلجة بالبندق",
+   "Chocolate iced coffee": "قهوة مثلجة بالشوكولاتة",
+   "Pistachio iced coffee": "قهوة مثلجة بالفستق",
+   "Vanilla frappuccino": "فرابتشينو فانيليا",
+   "Caramel frappuccino": "فرابتشينو كراميل",
+   "Hazelnut frappuccino": "فرابتشينو بندق",
+   "Red berry frappuccino": "فرابتشينو فواكه حمراء",
+   "Classic matcha / ube": "ماتشا / أوبي كلاسيك",
+   "Strawberry matcha / ube": "ماتشا / أوبي بالفراولة",
+   "Red berry matcha / ube": "ماتشا / أوبي بالفواكه الحمراء",
+   "Lemon iced tea": "آيس تي ليمون",
+   "Peach iced tea": "آيس تي خوخ",
+   "Mango iced tea": "آيس تي مانجو",
+   "Watermelon iced tea": "آيس تي بطيخ",
+   "Kiwi iced tea": "آيس تي كيوي",
+   "Red berry iced tea": "آيس تي فواكه حمراء",
+   "Tropical iced tea": "آيس تي استوائي",
+   "Orange juice": "عصير برتقال",
+   "Lemon juice": "عصير ليمون",
+   "Lemonade": "ليموناضة",
+   "Fruit cocktail": "كوكتيل فواكه",
+   "Tropical smoothie": "سموذي استوائي",
+   "Blueberry smoothie": "سموذي توت أزرق",
+   "Red berry smoothie": "سموذي فواكه حمراء",
+   "Strawberry smoothie": "سموذي فراولة",
+   "Banana smoothie": "سموذي موز",
+   "Virgin mojito": "موهيتو فيرجن",
+   "Classic mojito": "موهيتو كلاسيك",
+   "Peach mojito": "موهيتو خوخ",
+   "Red mojito": "موهيتو ريد",
+   "Blue mojito": "موهيتو بلو",
+   "Mango mojito": "موهيتو مانجو",
+   "Watermelon mojito": "موهيتو بطيخ",
+   "Red berry mojito": "موهيتو فواكه حمراء",
+   "Energy mojito": "موهيتو إنرجي",
+   "Sunset mocktail": "موكتيل سانست",
+   "Piña Colada mocktail": "موكتيل بينا كولادا",
+   "Pink Lady mocktail": "موكتيل بينك ليدي",
+   "Blue Lagoon mocktail": "موكتيل بلو لاغون",
+   "Bora Bora mocktail": "موكتيل بورا بورا",
+   "Chocolate milkshake": "ميلك شيك شوكولاتة",
+   "Banana milkshake": "ميلك شيك موز",
+   "Caramel milkshake": "ميلك شيك كراميل",
+   "Vanilla milkshake": "ميلك شيك فانيليا",
+   "Hazelnut milkshake": "ميلك شيك بندق",
+   "Pistachio milkshake": "ميلك شيك فستق",
+   "Cookies milkshake": "ميلك شيك كوكيز",
+   "Nutella milkshake": "ميلك شيك نوتيلا",
+   "Lotus milkshake": "ميلك شيك لوتس",
+   "Oreo milkshake": "ميلك شيك أوريو",
+   "Bueno milkshake": "ميلك شيك بوينو",
+   "Cookies": "كوكيز",
+   "Chocolate fondant": "فوندان بالشوكولاتة",
+   "Brownies": "براونيز",
+   "Tiramisu": "تيراميسو",
+   "Matilda cake": "كعكة ماتيلدا",
+   "Still water": "مياه معدنية",
+   "Sparkling water": "مياه غازية",
+   "Soda": "مشروب غازي",
+   "Canned juice": "عصير معلب",
+   "Orangina": "أورنجينا",
+   "Red Bull": "ريد بول",
+   "Monster": "مونستر"
   }
  }
 }

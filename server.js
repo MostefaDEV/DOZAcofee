@@ -151,7 +151,8 @@ async function handle(req, res) {
   if (m === 'GET' && p === '/healthz') return json(res, 200, { ok: true });
   if (m === 'GET' && STATIC[p]) return asset(res, STATIC[p][0], STATIC[p][1]);
   let im;
-  if (m === 'GET' && (im = /^\/img\/([A-Za-z0-9_-]{1,40}\.jpg)$/.exec(p))) return asset(res, 'img/' + im[1], 'image/jpeg');
+  if (m === 'GET' && (im = /^\/img\/((?:menu\/)?[A-Za-z0-9_-]{1,40}\.(?:jpg|webp))$/.exec(p)))
+    return asset(res, 'img/' + im[1], im[1].endsWith('.webp') ? 'image/webp' : 'image/jpeg');
   if (m === 'GET' && p === '/') return page(res, 'index.html');
   if (m === 'GET' && p === '/owner') return page(res, 'owner.html');
   if (m === 'GET' && /^\/t\/[A-Za-z0-9]{6,20}$/.test(p)) return page(res, 'guest.html');
