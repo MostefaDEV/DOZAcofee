@@ -13,7 +13,7 @@ const MENU = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu.json'), 'utf8
 const MENU_BY_ID = Object.fromEntries(MENU.items.map(i => [i.id, i]));
 
 /* ---------- storage (one JSON file, written atomically) ---------- */
-let db = { tables: {}, orders: [], soldOut: [], pw: null, requests: [], paused: false };
+let db = { tables: {}, orders: [], soldOut: [], pw: null, requests: [], paused: false, visits: [], geo: null };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) }; } catch (e) { /* first run */ }
 let saveT = null;
 function save() {
@@ -49,6 +49,39 @@ if (process.env.OWNER_PASSWORD) {
   }
   ownerCheck = pw => safeEq(hashPw(pw, db.pw.salt), db.pw.hash);
 }
+/* ---------- guest visits (stop a QR code taken home from ordering) ----------
+   Scanning a table's code starts a "visit" on that phone. Orders, cancels and calls need a
+   live visit. A visit ends when the owner frees the table, when the table gets a new code,
+   after VISIT_IDLE without activity (if it has no open orders) or after VISIT_MAX in total.
+   Optionally (owner dashboard or SHOP_LOCATION env) a visit can only start inside the shop. */
+const VISIT_IDLE = (Number(process.env.VISIT_IDLE_MINUTES) || 120) * 60000;
+const VISIT_MAX = (Number(process.env.VISIT_MAX_HOURS) || 6) * 3600000;
+const visitHits = new Map(); // table -> [timestamps]
+function envGeo() {
+  const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(process.env.SHOP_LOCATION || '');
+  return m ? { on: true, lat: Number(m[1]), lng: Number(m[2]), radius: Number(process.env.SHOP_RADIUS_M) || 120 } : null;
+}
+const geoCfg = () => db.geo || envGeo() || { on: false, lat: null, lng: null, radius: 120 };
+function distM(a, b, c, d) {
+  const R = 6371000, r = x => x * Math.PI / 180, dLa = r(c - a), dLo = r(d - b);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function endVisits(n) { const now = Date.now(); db.visits.forEach(v => { if (v.table === Number(n) && !v.endedAt) v.endedAt = now; }); }
+function liveVisit(id, n) {
+  const v = id && db.visits.find(x => x.id === id && x.table === Number(n));
+  if (!v || v.endedAt) return null;
+  const now = Date.now(), busy = db.orders.some(o => o.visit === v.id && o.status !== 'closed' && o.status !== 'cancelled');
+  if (now - v.startedAt > VISIT_MAX || (!busy && now - v.lastAt > VISIT_IDLE)) { v.endedAt = now; save(); return null; }
+  return v;
+}
+function needVisit(body, n) {
+  const v = liveVisit(String(body.visit || ''), n);
+  if (!v) throw new HttpErr(403, 'VISIT_ENDED');
+  v.lastAt = Date.now();
+  return v;
+}
+
 function safeEq(a, b) { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); }
 save();
 
@@ -66,6 +99,7 @@ setInterval(() => {
   const before = db.orders.length;
   db.orders = db.orders.filter(o => (o.status !== 'closed' && o.status !== 'cancelled') || now - o.updatedAt < 3 * 86400000);
   db.requests = db.requests.filter(r => !r.done || now - r.at < 6 * 3600000);
+  db.visits = db.visits.filter(v => !v.endedAt || now - v.endedAt < 86400000);
   if (db.orders.length !== before) save();
 }, 3600000).unref();
 
@@ -129,10 +163,13 @@ function buildOrder(body, table) {
     total += unit * qty;
     return { name: it.name, opts: parts.join(' / '), qty, price: unit };
   });
+  if (body.pay !== 'now' && body.pay !== 'later') throw new HttpErr(400, 'Please choose when you want to pay.');
   const now = Date.now();
-  return { id: 'o' + crypto.randomBytes(5).toString('hex'), table: Number(table), items, note: String(body.note || '').slice(0, 300), total, status: 'new', createdAt: now, updatedAt: now };
+  return { id: 'o' + crypto.randomBytes(5).toString('hex'), table: Number(table), items, note: String(body.note || '').slice(0, 300), total,
+    pay: body.pay, paid: false, status: 'new', createdAt: now, updatedAt: now };
 }
-const publicOrder = o => ({ id: o.id, items: o.items, total: o.total, status: o.status, createdAt: o.createdAt });
+const publicOrder = o => ({ id: o.id, items: o.items, total: o.total, status: o.status, createdAt: o.createdAt, pay: o.pay || 'later', paid: !!o.paid });
+const isLive = o => o.status !== 'closed' && o.status !== 'cancelled';
 
 /* ---------- QR codes (bundled generator, works offline) ---------- */
 const QRCode = require('./vendor/qrcode'), QRLevel = require('./vendor/qrcode/QRErrorCorrectLevel');
@@ -163,17 +200,40 @@ async function handle(req, res) {
   if (m === 'GET' && (mm = /^\/api\/table\/([A-Za-z0-9]+)$/.exec(p))) {
     const n = tableByToken(mm[1]);
     if (!n) return json(res, 404, { error: 'invalid code' });
-    return json(res, 200, { table: Number(n), orders: openOrders(n).map(publicOrder), soldOut: db.soldOut,
-      paused: !!db.paused, requests: db.requests.filter(r => r.table === Number(n) && !r.done).map(r => r.kind) });
+    const v = liveVisit(String(url.searchParams.get('visit') || ''), n);
+    return json(res, 200, { table: Number(n), soldOut: db.soldOut, paused: !!db.paused, geo: !!geoCfg().on, visit: !!v,
+      orders: v ? openOrders(n).map(publicOrder) : [],
+      requests: v ? db.requests.filter(r => r.table === Number(n) && !r.done).map(r => r.kind) : [] });
+  }
+  if (m === 'POST' && p === '/api/visit') {
+    const body = await readBody(req);
+    const n = tableByToken(String(body.token || ''));
+    if (!n) throw new HttpErr(404, 'This QR code is not valid.');
+    const cur = liveVisit(String(body.visit || ''), n);
+    if (cur) { cur.lastAt = Date.now(); return json(res, 200, { visit: cur.id }); }
+    const g = geoCfg();
+    if (g.on && g.lat != null) {
+      const lat = Number(body.lat), lng = Number(body.lng), acc = Math.max(0, Number(body.acc) || 0);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || body.lat == null) throw new HttpErr(403, 'LOCATION_NEEDED');
+      if (distM(lat, lng, g.lat, g.lng) > g.radius + Math.min(acc, 150)) throw new HttpErr(403, 'TOO_FAR');
+    }
+    const now = Date.now(), hits = (visitHits.get(n) || []).filter(t => now - t < 600000);
+    if (hits.length >= 15) throw new HttpErr(429, 'Too many phones on this table. Please ask the staff.');
+    hits.push(now); visitHits.set(n, hits);
+    const v = { id: 'v' + crypto.randomBytes(8).toString('hex'), table: Number(n), startedAt: now, lastAt: now, endedAt: 0 };
+    db.visits.push(v); save();
+    return json(res, 200, { visit: v.id });
   }
   if (m === 'POST' && p === '/api/order') {
     const body = await readBody(req);
     const n = tableByToken(String(body.token || ''));
     if (!n) throw new HttpErr(404, 'This QR code is not valid.');
+    const v = needVisit(body, n);
     if (db.paused) throw new HttpErr(503, 'PAUSED');
     const now = Date.now(), hits = (tableHits.get(n) || []).filter(t => now - t < 300000);
     if (hits.length >= 8 || openOrders(n).length >= 15) throw new HttpErr(429, 'Too many orders from this table. Please ask the staff.');
     const o = buildOrder(body, n);
+    o.visit = v.id; o.newPhone = !db.orders.some(x => x.visit === v.id);
     hits.push(now); tableHits.set(n, hits);
     db.orders.push(o); save(); broadcast('order');
     return json(res, 200, { order: publicOrder(o) });
@@ -183,6 +243,7 @@ async function handle(req, res) {
     const body = await readBody(req);
     const n = tableByToken(String(body.token || ''));
     if (!n) throw new HttpErr(404, 'This QR code is not valid.');
+    needVisit(body, n);
     const o = db.orders.find(x => x.id === body.id && x.table === Number(n));
     if (!o) throw new HttpErr(404, 'Order not found.');
     if (o.status !== 'new') throw new HttpErr(409, 'STARTED');
@@ -194,6 +255,7 @@ async function handle(req, res) {
     const body = await readBody(req);
     const n = tableByToken(String(body.token || ''));
     if (!n) throw new HttpErr(404, 'This QR code is not valid.');
+    needVisit(body, n);
     const kind = body.kind === 'bill' ? 'bill' : 'waiter';
     const now = Date.now();
     const open = db.requests.find(r => r.table === Number(n) && r.kind === kind && !r.done);
@@ -232,21 +294,26 @@ async function handle(req, res) {
     if (m === 'GET' && p === '/api/owner/state') {
       const today = dayKey(Date.now());
       const done = db.orders.filter(o => o.status !== 'cancelled' && dayKey(o.createdAt) === today);
+      const g = geoCfg();
       const sold = {};
       for (const o of done) for (const i of o.items) sold[i.name] = (sold[i.name] || 0) + i.qty;
       return json(res, 200, {
         shop: MENU.shop, currency: MENU.currency, currencyAfter: !!MENU.currencyAfter, locale: MENU.locale || 'en-US',
         menu: MENU.items, soldOut: db.soldOut, paused: !!db.paused,
-        orders: db.orders.filter(o => o.status !== 'closed' && o.status !== 'cancelled'),
+        orders: db.orders.filter(isLive).map(o => ({ ...o, pay: o.pay || 'later', paid: !!o.paid })),
+        geo: { ...g, fromEnv: !db.geo && !!envGeo() },
         requests: db.requests.filter(r => !r.done),
         tables: Object.keys(db.tables).map(n => ({ n: Number(n), token: db.tables[n] })),
         today: {
           orders: done.length,
-          takings: done.reduce((s, o) => s + o.total, 0),
+          takings: done.filter(o => o.paid).reduce((s, o) => s + o.total, 0),
+          unpaid: done.filter(o => !o.paid && isLive(o)).reduce((s, o) => s + o.total, 0),
+          walkouts: done.filter(o => o.leftUnpaid).reduce((s, o) => s + o.total, 0),
           items: Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 8),
           recent: db.orders.filter(o => dayKey(o.createdAt) === today)
                     .sort((a, b) => b.createdAt - a.createdAt).slice(0, 40)
-                    .map(o => ({ id: o.id, table: o.table, total: o.total, status: o.status, createdAt: o.createdAt, items: o.items }))
+                    .map(o => ({ id: o.id, table: o.table, total: o.total, status: o.status, createdAt: o.createdAt, items: o.items,
+                      pay: o.pay || 'later', paid: !!o.paid, leftUnpaid: !!o.leftUnpaid }))
         }
       });
     }
@@ -271,15 +338,45 @@ async function handle(req, res) {
       o.status = body.status; o.updatedAt = Date.now(); save(); broadcast('change');
       return json(res, 200, { ok: true });
     }
+    if (m === 'POST' && (mm = /^\/api\/owner\/order\/(o[0-9a-f]+)\/paid$/.exec(p))) {
+      const body = await readBody(req), o = db.orders.find(x => x.id === mm[1]);
+      if (!o || !isLive(o)) throw new HttpErr(404, 'Order not found.');
+      o.paid = body.paid !== false; o.updatedAt = Date.now(); save(); broadcast('change');
+      return json(res, 200, { ok: true });
+    }
+    if (m === 'POST' && (mm = /^\/api\/owner\/order\/(o[0-9a-f]+)\/reject$/.exec(p))) {
+      const o = db.orders.find(x => x.id === mm[1]);
+      if (!o || !isLive(o)) throw new HttpErr(404, 'Order not found.');
+      if (o.status === 'served') throw new HttpErr(409, 'This order was already delivered.');
+      o.status = 'cancelled'; o.rejected = true; o.updatedAt = Date.now(); save(); broadcast('change');
+      return json(res, 200, { ok: true });
+    }
+    if (m === 'POST' && (mm = /^\/api\/owner\/table\/(\d+)\/paid$/.exec(p))) {
+      openOrders(mm[1]).forEach(o => { o.paid = true; o.updatedAt = Date.now(); });
+      save(); broadcast('change'); return json(res, 200, { ok: true });
+    }
     if (m === 'POST' && (mm = /^\/api\/owner\/table\/(\d+)\/free$/.exec(p))) {
-      const open = openOrders(mm[1]);
+      const body = await readBody(req), open = openOrders(mm[1]);
       if (open.some(o => o.status !== 'served')) throw new HttpErr(409, 'Some orders are not delivered yet.');
-      open.forEach(o => { o.status = 'closed'; o.updatedAt = Date.now(); });
+      if (open.some(o => !o.paid) && !body.unpaid) throw new HttpErr(409, 'UNPAID');
+      open.forEach(o => { if (!o.paid) o.leftUnpaid = true; o.status = 'closed'; o.updatedAt = Date.now(); });
+      db.requests.forEach(r => { if (r.table === Number(mm[1])) r.done = true; });
+      endVisits(mm[1]);
+      save(); broadcast('change'); return json(res, 200, { ok: true });
+    }
+    if (m === 'POST' && p === '/api/owner/geo') {
+      const body = await readBody(req);
+      if (body.reset) { db.geo = null; save(); return json(res, 200, { ok: true }); }
+      const cur = geoCfg(), lat = body.lat != null ? Number(body.lat) : cur.lat, lng = body.lng != null ? Number(body.lng) : cur.lng;
+      const radius = Math.min(Math.max(Number(body.radius) || cur.radius || 120, 30), 2000);
+      if (body.on && (!Number.isFinite(lat) || !Number.isFinite(lng) || lat == null || Math.abs(lat) > 90 || Math.abs(lng) > 180))
+        throw new HttpErr(400, 'Set the shop location first.');
+      db.geo = { on: !!body.on, lat: Number.isFinite(lat) ? lat : null, lng: Number.isFinite(lng) ? lng : null, radius };
       save(); broadcast('change'); return json(res, 200, { ok: true });
     }
     if (m === 'POST' && (mm = /^\/api\/owner\/table\/(\d+)\/regenerate$/.exec(p))) {
       if (!db.tables[mm[1]]) throw new HttpErr(404);
-      db.tables[mm[1]] = newToken(); save(); broadcast('change'); return json(res, 200, { ok: true });
+      db.tables[mm[1]] = newToken(); endVisits(mm[1]); save(); broadcast('change'); return json(res, 200, { ok: true });
     }
     if (m === 'POST' && (mm = /^\/api\/owner\/request\/(r[0-9a-f]+)\/done$/.exec(p))) {
       const r = db.requests.find(x => x.id === mm[1]);

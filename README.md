@@ -51,10 +51,32 @@ B. Online (works on mobile data too): put this folder on any Node host (Render, 
    Then open https://your-site/owner, set the address in the QR tab to https://your-site, and print.
 
 ## Daily use
-Orders appear in "Orders" with a sound. Start preparing -> Mark ready -> Delivered to table.
-In "Tables", when a table has been served and the guests leave, press "Validate and free" to reset it.
-"Menu" lets you mark items sold out. To change items, prices or options, edit menu.json and restart.
+Guests add items, then tap the black "Confirm order" bar at the bottom, choose "Pay now" or
+"Pay at the end", and send. Orders appear in "Orders" with a sound. Start preparing -> Mark ready ->
+Delivered to table. Each order shows how the guest will pay: "PAY NOW: collect payment" means a waiter
+should take the money right away. Press "Mark paid" when you get the money.
+"Reject" removes a new order (for example when nobody is sitting at that table).
+"NEW PHONE" marks the first order from a phone that just scanned the code: glance at the table.
+In "Tables" you see what each table still owes. When the guests leave, press "Mark all paid" if they
+paid, then "Validate and free". If they did not pay, freeing the table asks you to confirm, and the
+amount is recorded under "left without paying" in "Today".
+"Menu" has a search box and the same categories as the guest menu. Mark items sold out there.
+To change items, prices or options, edit menu.json and restart.
 A lost or leaked QR code can be replaced with "New code for this table".
+
+## Stopping orders from outside the shop (QR code taken home)
+Each phone that scans a table's code gets a "visit". The visit ends, and the phone can no longer
+order, call the waiter or see the table's orders, when you press "Validate and free" for that table,
+when you make a new code for the table, after 2 hours without activity, or after 6 hours in total.
+To order again, guests have to scan the code again.
+For stronger protection, turn on "Only accept orders from inside the shop" in the QR codes tab:
+stand in the shop, press "Set shop location to where I am now", then "Turn on". Phones then have to
+share their location and be within the distance you chose to start ordering. Location needs an
+https address, so use it when the site is online (Render). In Wi-Fi mode (http://192.168...) guests
+have to be on the shop Wi-Fi anyway.
+On Render's free plan this setting is lost when the service sleeps. To keep it, add these environment
+variables: SHOP_LOCATION = latitude,longitude (e.g. 36.75012,3.05874) and SHOP_RADIUS_M = 120.
+Optional: VISIT_IDLE_MINUTES (default 120) and VISIT_MAX_HOURS (default 6).
 
 ## Changing the branding
 The shop name, tagline, currency and the whole menu live in menu.json.

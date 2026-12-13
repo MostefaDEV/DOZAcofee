@@ -263,6 +263,26 @@ body.owner .badge{background:#2a241c;color:#b6a894}
  .qcard .sub{font-size:9pt;color:#444}
  .qcard .u{display:none}
 }
+.paybadge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.03em}
+.pb-now{background:#5a2a10;color:#ffd2b0}
+.pb-later{background:#2a241c;color:#c9bba5}
+.pb-paid{background:#123d24;color:#9fe3b9}
+.newphone{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#1d3550;color:#b9d8ff;vertical-align:middle}
+.ord .row2{display:flex;gap:8px}
+.ord .row2 .btn{margin-top:8px}
+.unpaid{color:#ffb38a;font-weight:800;font-size:13.5px;margin-top:4px}
+.mtools{position:sticky;top:61px;z-index:5;background:#120F0C;padding:14px 0 6px}
+.mtools .chips{margin:10px 0 4px}
+.mtools .chips .pill{white-space:nowrap}
+.mtools .chips .pill.on{background:var(--tan);color:#1a1510;box-shadow:none}
+.msearch{font-size:17px;padding:13px 14px}
+.mcat{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#938876;margin:22px 0 10px;display:flex;justify-content:space-between}
+.mrow img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:#fff}
+.mrow .mi{display:flex;align-items:center;gap:12px;min-width:0}
+.geo{margin:22px 0 6px;padding:16px;border-radius:12px;background:#1C1813;border:1px solid #322A21}
+.geo h3{font-size:16px;margin-bottom:6px}
+.geo .gr{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.geo input{width:110px}
 </style>
 </head>
 <body class="owner">
@@ -275,7 +295,7 @@ const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'just now':m+' min ago'};
 let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
 const app=$('#app');
-let S=null,tab='orders',known=null,knownReq=null,audio=null,es=null,base=location.origin,addrs=null;
+let S=null,MT={},mq='',mcat='',tab='orders',known=null,knownReq=null,audio=null,es=null,base=location.origin,addrs=null;
 const fmt=n=>{const s=Number(n).toLocaleString(S.locale||'en-US');return S.currencyAfter?s+'\u00a0'+S.currency:S.currency+s};
 
 async function api(url,method,body){
@@ -294,6 +314,8 @@ function showLogin(msg){
   try{await api('/api/owner/login','POST',{password:$('#pw').value});try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}await load(true)}
   catch(err){$('#m').textContent=err.message;$('#pw').value=''}};
 }
+const fold=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+fetch('/api/menu').then(r=>r.json()).then(m=>{MT=m.translations||{}}).catch(()=>{});
 async function load(first){
  try{S=await api('/api/owner/state')}catch(e){if(e.status===401)return showLogin();return toast('Connection problem, retrying...')}
  if(first||!$('#oc'))shell();
@@ -315,6 +337,8 @@ function shell(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='Owner dashboard'});
 }
 const tableOrders=n=>S.orders.filter(o=>o.table===n);
+const payBadge=o=>o.paid?'<span class="paybadge pb-paid">PAID</span>':o.pay==='now'?'<span class="paybadge pb-now">PAY NOW: collect payment</span>':'<span class="paybadge pb-later">Pays at the end</span>';
+const unpaidOf=os=>os.filter(o=>!o.paid).reduce((s,o)=>s+o.total,0);
 function render(dataTick){
  const live=S.orders.filter(o=>o.status!=='served');
  const nNew=live.filter(o=>o.status==='new').length;
@@ -325,9 +349,11 @@ function render(dataTick){
  if(tab==='orders'){
   const col=(s,title)=>{const l=live.filter(o=>o.status===s).sort((a,b)=>a.createdAt-b.createdAt);
    const act={new:['preparing','Start preparing',''],preparing:['ready','Mark ready',''],ready:['served','Delivered to table','ok']}[s];
-   return `<div class="col"><h3>${title}<span class="badge">${l.length}</span></h3>${l.length?l.map(o=>`<div class="ord card s-${s}${Date.now()-o.createdAt>600000&&s!=='ready'?' late':''}"><div class="top"><span class="tb">Table ${o.table}</span><span class="small mute age">${ago(o.createdAt)}</span></div>
+   return `<div class="col"><h3>${title}<span class="badge">${l.length}</span></h3>${l.length?l.map(o=>`<div class="ord card s-${s}${Date.now()-o.createdAt>600000&&s!=='ready'?' late':''}"><div class="top"><span class="tb">Table ${o.table}${o.newPhone?'<span class="newphone" title="First order from a phone that just scanned the code. Check someone is really at this table.">NEW PHONE</span>':''}</span><span class="small mute age">${ago(o.createdAt)}</span></div>
     <ul>${o.items.map(i=>`<li><b>${i.qty}x ${esc(i.name)}</b>${i.opts?`<br><small>${esc(i.opts)}</small>`:''}</li>`).join('')}</ul>${o.note?`<div class="nt">Note: ${esc(o.note)}</div>`:''}
-    <div class="small mute">${fmt(o.total)}</div><button class="btn ${act[2]}" data-a="adv" data-id="${esc(o.id)}" data-to="${act[0]}">${act[1]}</button></div>`).join(''):'<div class="empty">Nothing here</div>'}</div>`};
+    <div class="small mute">${fmt(o.total)}</div>${payBadge(o)}
+    <button class="btn ${act[2]}" data-a="adv" data-id="${esc(o.id)}" data-to="${act[0]}">${act[1]}</button>
+    <div class="row2">${o.paid?'':`<button class="btn ghost sm" data-a="paid" data-id="${esc(o.id)}">Mark paid</button>`}${s==='new'?`<button class="btn ghost sm" data-a="reject" data-id="${esc(o.id)}" data-t="${o.table}">Reject</button>`:''}</div></div>`).join(''):'<div class="empty">Nothing here</div>'}</div>`};
   const rq=(S.requests||[]).sort((a,b)=>a.at-b.at);
   const rhtml=rq.length?`<div class="wrap reqs">${rq.map(r=>`<div class="req"><span><b>Table ${r.table}</b> ${r.kind==='bill'?'wants the bill':'is calling a waiter'}</span>
    <span class="small mute">${ago(r.at)}</span><button class="btn sm" data-a="req" data-id="${esc(r.id)}">Done</button></div>`).join('')}</div>`:'';
@@ -343,40 +369,88 @@ function render(dataTick){
     else if(os.some(o=>o.status==='ready')){st='Ready to deliver';cl='busy'}
     else{st='Served, waiting to clear';cl='wait';can=true}
    }
+   const due=unpaidOf(os);
    return `<div class="tcell card${os.length?' has':''}"><div class="num">${n}</div><div class="st ${cl}">${st}</div>${os.length?`<div class="small mute">${os.length} order${os.length>1?'s':''} - ${fmt(os.reduce((s,o)=>s+o.total,0))}</div>
-   <button class="btn sm ok" style="margin-top:8px;width:100%" data-a="free" data-t="${n}" ${can?'':'disabled'}>Validate and free</button>`:''}</div>`}).join('')}</div>`;
+   ${due?`<div class="unpaid">Not paid: ${fmt(due)}</div><button class="btn sm ghost" style="margin-top:8px;width:100%" data-a="tpaid" data-t="${n}">Mark all paid</button>`:'<div class="small" style="color:var(--ok);font-weight:700;margin-top:4px">All paid</div>'}
+   <button class="btn sm ok" style="margin-top:8px;width:100%" data-a="free" data-t="${n}" data-due="${due}" ${can?'':'disabled'}>Validate and free</button>`:''}</div>`}).join('')}</div>`;
  }
  if(tab==='today'){
   const d=S.today||{orders:0,takings:0,items:[],recent:[]};
   const label={new:'New',preparing:'Preparing',ready:'Ready',served:'Served',closed:'Closed',cancelled:'Cancelled'};
   oc.innerHTML=`<div class="wrap">
    <div class="stats"><div class="stat"><div class="v num">${d.orders}</div><div class="k">orders today</div></div>
-    <div class="stat"><div class="v num">${fmt(d.takings)}</div><div class="k">taken today</div></div>
+    <div class="stat"><div class="v num">${fmt(d.takings)}</div><div class="k">paid today</div></div>
+    <div class="stat"><div class="v num">${fmt(d.unpaid||0)}</div><div class="k">still to collect</div></div>
+    <div class="stat"${d.walkouts?' style="border-color:#7d3030"':''}><div class="v num"${d.walkouts?' style="color:#f08a8a"':''}>${fmt(d.walkouts||0)}</div><div class="k">left without paying</div></div>
     <div class="stat"><div class="v num">${d.orders?fmt(Math.round(d.takings/d.orders)):fmt(0)}</div><div class="k">average order</div></div></div>
    <h3 class="sub2">Best sellers</h3>
    ${d.items.length?`<div class="sellers">${d.items.map(([n,q])=>`<div class="sell"><span>${esc(n)}</span><b class="num">${q}</b></div>`).join('')}</div>`:'<div class="empty">Nothing sold yet today</div>'}
    <h3 class="sub2">Today's orders</h3>
    ${d.recent.length?d.recent.map(o=>`<div class="hrow"><span class="num">${hhmm(o.createdAt)}</span><b>Table ${o.table}</b>
      <span class="small mute hitems">${o.items.map(i=>esc(i.qty+'\u00d7 '+i.name)).join(', ')}</span>
-     <span class="badge">${label[o.status]||o.status}</span><b class="num">${fmt(o.total)}</b></div>`).join(''):'<div class="empty">No orders yet today</div>'}
+     <span class="badge">${label[o.status]||o.status}</span><span class="badge"${o.leftUnpaid?' style="background:#4a1c1c;color:#f6b0b0"':o.paid?' style="background:#123d24;color:#9fe3b9"':''}>${o.leftUnpaid?'Left unpaid':o.paid?'Paid':o.pay==='now'?'Pay now':'Pay at end'}</span><b class="num">${fmt(o.total)}</b></div>`).join(''):'<div class="empty">No orders yet today</div>'}
    <p class="small mute" style="margin-top:18px">On the free plan these numbers reset whenever the service sleeps or redeploys.</p></div>`;
  }
  if(tab==='menu'){
-  oc.innerHTML=`<div class="wrap"><p class="small mute">Mark items as sold out and guests will not be able to order them. To change names, prices or options, edit menu.json on the server.</p>${S.menu.map(m=>{const out=S.soldOut.includes(m.id);
-   return `<div class="card mrow"><div><b>${esc(m.name)}</b> <span class="small mute">${esc(m.cat)} - ${fmt(m.price)}</span></div><button class="btn sm ${out?'':'ghost'}" data-a="sold" data-id="${esc(m.id)}" data-out="${out?0:1}">${out?'Sold out - restore':'Available'}</button></div>`}).join('')}</div>`;
+  /* the tools (search box, category chips) are drawn once; only the list below redraws,
+     so live updates never interrupt typing. Categories are in the same order as the guest menu. */
+  if(!$('#msearch')){
+   const cats=[...new Set(S.menu.map(m=>m.cat))];
+   oc.innerHTML=`<div class="wrap"><div class="mtools"><input class="qin msearch" id="msearch" type="search" placeholder="Search the menu (name, category...)" autocomplete="off" value="${esc(mq)}">
+    <div class="chips" id="mcats"><button class="pill${mcat?'':' on'}" data-mc="">All</button>${cats.map(c=>`<button class="pill${mcat===c?' on':''}" data-mc="${esc(c)}">${esc(c)}</button>`).join('')}<button class="pill${mcat==='*out'?' on':''}" data-mc="*out">Sold out only</button></div></div>
+    <p class="small mute">Mark items as sold out and guests will not be able to order them. To change names, prices or options, edit menu.json on the server.</p><div id="mlist"></div></div>`;
+   const oh=$('.ohead');if(oh)$('.mtools').style.top=oh.offsetHeight+'px';
+   $('#msearch').oninput=e=>{mq=e.target.value;drawMenuList()};
+   $('#mcats').onclick=e=>{const b=e.target.closest('[data-mc]');if(!b)return;mcat=b.dataset.mc;
+    $('#mcats').querySelectorAll('[data-mc]').forEach(x=>x.classList.toggle('on',x===b));drawMenuList()};
+  }
+  drawMenuList();
  }
+}
+function drawMenuList(){
+ const el=$('#mlist');if(!el)return;
+ const q=fold(mq.trim()),words=q.split(/\s+/).filter(Boolean);
+ const hay=m=>fold([m.name,m.cat,m.desc,...Object.values(MT).map(t=>t[m.name]),...Object.values(MT).map(t=>t[m.cat])].join(' '));
+ const list=S.menu.filter(m=>(!mcat||(mcat==='*out'?S.soldOut.includes(m.id):m.cat===mcat))&&words.every(w=>hay(m).includes(w)));
+ if(!list.length){el.innerHTML=`<div class="empty">No item matches${mq?` "${esc(mq)}"`:''}</div>`;return}
+ const cats=[...new Set(list.map(m=>m.cat))];
+ el.innerHTML=cats.map(c=>{const its=list.filter(m=>m.cat===c);
+  return `<div class="mcat"><span>${esc(c)}</span><span>${its.length}</span></div>`+its.map(m=>{const out=S.soldOut.includes(m.id);
+   return `<div class="card mrow"><div class="mi">${m.img?`<img src="/img/${esc(m.img)}" alt="" loading="lazy">`:''}<div><b>${esc(m.name)}</b> <span class="small mute">${fmt(m.price)}</span></div></div><button class="btn sm ${out?'':'ghost'}" data-a="sold" data-id="${esc(m.id)}" data-out="${out?0:1}">${out?'Sold out - restore':'Available'}</button></div>`}).join('')}).join('');
 }
 function renderQR(){
  $('#oc').innerHTML=`<div class="wrap"><div class="noprint"><h3>Table QR codes</h3>
   <p class="small mute">Each table has its own secret code. Guests scan it with their phone camera and land on that table's menu. The address below is what the codes point to, so it must be reachable from the guests' phones.</p>
   <div id="warn"></div><input class="qin" id="base" value="${esc(base)}"><div class="chips" id="chips"></div>
   <div style="display:flex;gap:10px;margin-top:6px"><button class="btn" id="pr">Print all QR codes</button></div></div>
+  <div class="geo noprint" id="geo"></div>
   <div class="qgrid" id="qg"></div></div>`;
+ drawGeo();
  $('#base').oninput=e=>{base=e.target.value.trim().replace(/\/+$/,'');drawQR()};
  $('#pr').onclick=()=>window.print();
  $('#chips').onclick=e=>{const u=e.target.dataset.u;if(u){base=u;$('#base').value=u;drawQR()}};
  if(!addrs)api('/api/owner/info').then(d=>{addrs=d.addresses;chips()}).catch(()=>{});else chips();
  drawQR();
+}
+function drawGeo(){
+ const el=$('#geo');if(!el)return;const g=S.geo||{on:false};
+ el.innerHTML=`<h3>Only accept orders from inside the shop</h3>
+  <p class="small mute">Stops guests who took the QR code home (or a photo of it) from ordering. Every phone already loses access when you press "Validate and free" for its table. With this on, a phone must also be within the distance below of the shop to start ordering: guests are asked to allow location once.
+  Needs an https address (it does not work on http://192.168... Wi-Fi addresses, but there guests must be on the shop Wi-Fi anyway).</p>
+  <div class="gr"><b style="color:${g.on?'var(--ok)':'#a2968a'}">${g.on?'ON':'OFF'}</b>
+   <span class="small mute">${g.lat!=null?`Shop location: ${(+g.lat).toFixed(5)}, ${(+g.lng).toFixed(5)}`:'Shop location not set'}</span></div>
+  <div class="gr"><button class="btn sm ghost" data-g="here">Set shop location to where I am now</button>
+   <label class="small">Distance (m) <input class="qin" id="grad" type="number" min="30" max="2000" value="${g.radius||120}"></label>
+   <button class="btn sm ${g.on?'ghost':''}" data-g="${g.on?'off':'on'}">${g.on?'Turn off':'Turn on'}</button></div>
+  ${g.fromEnv?'<p class="small mute">These settings come from the SHOP_LOCATION environment variable.</p>':'<p class="small mute">On the free plan this setting is lost when the service sleeps. To keep it, set SHOP_LOCATION (e.g. 36.75000,3.05000) and SHOP_RADIUS_M in Render.</p>'}`;
+ el.onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;const radius=+$('#grad').value||120;b.disabled=true;
+  try{
+   if(b.dataset.g==='here'){
+    const c=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{enableHighAccuracy:true,timeout:20000}):no(new Error('This browser has no location')));
+    await api('/api/owner/geo','POST',{on:!!(S.geo&&S.geo.on),lat:c.latitude,lng:c.longitude,radius});toast('Shop location saved (accuracy about '+Math.round(c.accuracy)+' m)');
+   }else{await api('/api/owner/geo','POST',{on:b.dataset.g==='on',radius});toast(b.dataset.g==='on'?'Only phones inside the shop can order now':'Location check turned off')}
+   S=await api('/api/owner/state');drawGeo();
+  }catch(err){b.disabled=false;toast(err.code===1?'Location permission refused':(err.message||'Could not get the location'))}};
 }
 function chips(){const c=$('#chips');if(!c)return;c.innerHTML=(addrs||[]).map(a=>`<button class="pill" data-u="${esc(a)}">Use ${esc(a)}</button>`).join('')+(location.origin!==base?`<button class="pill" data-u="${esc(location.origin)}">Use ${esc(location.origin)}</button>`:'')}
 let qrSeq=0;
@@ -396,7 +470,13 @@ async function onClick(e){
   else{
    b.disabled=true;
    if(a==='adv')await api('/api/owner/order/'+b.dataset.id+'/status','POST',{status:b.dataset.to});
-   if(a==='free'){await api('/api/owner/table/'+b.dataset.t+'/free','POST',{});toast('Table '+b.dataset.t+' is free again')}
+   if(a==='free'){const due=+b.dataset.due||0;let unpaid=false;
+    if(due){if(!confirm('Table '+b.dataset.t+' has NOT paid '+fmt(due)+'.\n\nPress Cancel, then "Mark all paid", if they paid.\nPress OK only if they left without paying (it will be recorded).')){b.disabled=false;return}unpaid=true}
+    await api('/api/owner/table/'+b.dataset.t+'/free','POST',{unpaid});toast(unpaid?'Table '+b.dataset.t+' freed, recorded as left without paying':'Table '+b.dataset.t+' is free again')}
+   if(a==='paid'){await api('/api/owner/order/'+b.dataset.id+'/paid','POST',{paid:true});toast('Marked as paid')}
+   if(a==='tpaid'){await api('/api/owner/table/'+b.dataset.t+'/paid','POST',{});toast('Table '+b.dataset.t+': all paid')}
+   if(a==='reject'){if(!confirm('Reject this order from table '+b.dataset.t+'? Use this if nobody is at that table.')){b.disabled=false;return}
+    await api('/api/owner/order/'+b.dataset.id+'/reject','POST',{});toast('Order rejected')}
    if(a==='sold')await api('/api/owner/soldout','POST',{id:b.dataset.id,out:b.dataset.out==='1'});
    if(a==='req')await api('/api/owner/request/'+b.dataset.id+'/done','POST',{});
    if(a==='pause')await api('/api/owner/pause','POST',{paused:b.dataset.to==='1'});
