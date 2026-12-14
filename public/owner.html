@@ -288,10 +288,10 @@ body.owner .badge{background:#2a241c;color:#b6a894}
  background:#14263b;border:1px solid #2f5a88;color:#d4e7ff}
 .pend span:first-child{flex:1;min-width:200px}
 .pend .btn{flex:none}
-.tcode{margin-top:6px;font-size:12.5px;color:#b9d8ff}
-.tcode b{letter-spacing:.15em;font-size:15px}
 .phone{display:inline-block;margin-top:8px;margin-inline-end:8px;font-size:14px;font-weight:700;color:#d4e7ff;text-decoration:none;direction:ltr}
 .phone:hover{text-decoration:underline}
+.who{margin-top:8px;font-size:14.5px;color:#d4e7ff}
+.who .phone{margin-top:0}
 </style>
 </head>
 <body class="owner">
@@ -360,7 +360,7 @@ function render(dataTick){
  $('#tabs').innerHTML=[['orders','Orders'+(nNew?` (${nNew})`:'')],['tables','Tables'+(nReq?` (${nReq})`:'')],['today','Today'],['qr','QR codes'],['menu','Menu']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
  /* phones waiting to be allowed: shown above every tab, oldest first */
  const pend=(S.pending||[]).sort((a,b)=>a.at-b.at);
- $('#pend').innerHTML=pend.map(v=>`<div class="pend"><span><b>Table ${v.table}</b>: ${v.sms?'a guest did not get the SMS code and asks a waiter':'a new phone wants to order'} (${ago(v.at)}). Allow it only if someone is sitting at table ${v.table}.</span>
+ $('#pend').innerHTML=pend.map(v=>`<div class="pend"><span><b>Table ${v.table}</b>: ${v.guest?esc(v.guest)+(v.phone?' ('+esc(v.phone)+')':'')+' did':'a guest did'} not get the SMS code and asks a waiter (${ago(v.at)}). Allow it only if someone is sitting at table ${v.table}.</span>
   <button class="btn sm ok" data-a="vallow" data-id="${esc(v.id)}">Allow</button><button class="btn sm ghost" data-a="vrefuse" data-id="${esc(v.id)}" data-t="${v.table}">Refuse</button></div>`).join('');
  const oc=$('#oc');
  if(tab==='qr'){if(!dataTick||!$('#qg'))renderQR();return}
@@ -369,7 +369,7 @@ function render(dataTick){
    const act={new:['preparing','Start preparing',''],preparing:['ready','Mark ready',''],ready:['served','Delivered to table','ok']}[s];
    return `<div class="col"><h3>${title}<span class="badge">${l.length}</span></h3>${l.length?l.map(o=>`<div class="ord card s-${s}${Date.now()-o.createdAt>600000&&s!=='ready'?' late':''}"><div class="top"><span class="tb">Table ${o.table}${o.newPhone?'<span class="newphone" title="First order from a phone that just scanned the code. Check someone is really at this table.">NEW PHONE</span>':''}</span><span class="small mute age">${ago(o.createdAt)}</span></div>
     <ul>${o.items.map(i=>`<li><b>${i.qty}x ${esc(i.name)}</b>${i.opts?`<br><small>${esc(i.opts)}</small>`:''}</li>`).join('')}</ul>${o.note?`<div class="nt">Note: ${esc(o.note)}</div>`:''}
-    <div class="small mute">${fmt(o.total)}</div>${o.phone?`<a class="phone" href="tel:${esc(o.phone)}" title="Phone number confirmed by SMS">Tel ${esc(o.phone)}</a>`:''}${payBadge(o)}
+    <div class="small mute">${fmt(o.total)}</div>${o.guest||o.phone?`<div class="who">${o.guest?`<b>${esc(o.guest)}</b>`:''}${o.phone?` <a class="phone" href="tel:${esc(o.phone.replace(/ .*/,''))}">${esc(o.phone)}</a>`:''}</div>`:''}${payBadge(o)}
     <button class="btn ${act[2]}" data-a="adv" data-id="${esc(o.id)}" data-to="${act[0]}">${act[1]}</button>
     <div class="row2">${o.paid?'':`<button class="btn ghost sm" data-a="paid" data-id="${esc(o.id)}">Mark paid</button>`}${s==='new'?`<button class="btn ghost sm" data-a="reject" data-id="${esc(o.id)}" data-t="${o.table}">Reject</button>`:''}</div></div>`).join(''):'<div class="empty">Nothing here</div>'}</div>`};
   const rq=(S.requests||[]).sort((a,b)=>a.at-b.at);
@@ -388,8 +388,7 @@ function render(dataTick){
     else{st='Served, waiting to clear';cl='wait';can=true}
    }
    const due=unpaidOf(os);
-   const code=(S.codes||{})[n];
-   return `<div class="tcell card${os.length||code?' has':''}"><div class="num">${n}</div><div class="st ${cl}">${st}</div>${code?`<div class="tcode">Table code <b>${esc(code)}</b></div>`:''}${os.length?`<div class="small mute">${os.length} order${os.length>1?'s':''} - ${fmt(os.reduce((s,o)=>s+o.total,0))}</div>
+   return `<div class="tcell card${os.length?' has':''}"><div class="num">${n}</div><div class="st ${cl}">${st}</div>${os.length?`<div class="small mute">${os.length} order${os.length>1?'s':''} - ${fmt(os.reduce((s,o)=>s+o.total,0))}</div>
    ${due?`<div class="unpaid">Not paid: ${fmt(due)}</div><button class="btn sm ghost" style="margin-top:8px;width:100%" data-a="tpaid" data-t="${n}">Mark all paid</button>`:'<div class="small" style="color:var(--ok);font-weight:700;margin-top:4px">All paid</div>'}
    <button class="btn sm ok" style="margin-top:8px;width:100%" data-a="free" data-t="${n}" data-due="${due}" ${can?'':'disabled'}>Validate and free</button>`:''}</div>`}).join('')}</div>`;
  }
@@ -406,7 +405,7 @@ function render(dataTick){
    ${d.items.length?`<div class="sellers">${d.items.map(([n,q])=>`<div class="sell"><span>${esc(n)}</span><b class="num">${q}</b></div>`).join('')}</div>`:'<div class="empty">Nothing sold yet today</div>'}
    <h3 class="sub2">Today's orders</h3>
    ${d.recent.length?d.recent.map(o=>`<div class="hrow"><span class="num">${hhmm(o.createdAt)}</span><b>Table ${o.table}</b>
-     ${o.phone?`<a class="phone" style="margin:0" href="tel:${esc(o.phone)}">${esc(o.phone)}</a>`:''}<span class="small mute hitems">${o.items.map(i=>esc(i.qty+'\u00d7 '+i.name)).join(', ')}</span>
+     ${o.guest?`<span>${esc(o.guest)}</span>`:''}${o.phone?`<a class="phone" style="margin:0" href="tel:${esc(o.phone.replace(/ .*/,''))}">${esc(o.phone)}</a>`:''}<span class="small mute hitems">${o.items.map(i=>esc(i.qty+'\u00d7 '+i.name)).join(', ')}</span>
      <span class="badge">${label[o.status]||o.status}</span><span class="badge"${o.leftUnpaid?' style="background:#4a1c1c;color:#f6b0b0"':o.paid?' style="background:#123d24;color:#9fe3b9"':''}>${o.leftUnpaid?'Left unpaid':o.paid?'Paid':o.pay==='now'?'Pay now':'Pay at end'}</span><b class="num">${fmt(o.total)}</b></div>`).join(''):'<div class="empty">No orders yet today</div>'}
    <p class="small mute" style="margin-top:18px">On the free plan these numbers reset whenever the service sleeps or redeploys.</p></div>`;
  }
@@ -452,24 +451,10 @@ function renderQR(){
  drawQR();
 }
 function drawGeo(){
- const el=$('#geo');if(!el)return;const on=S.approve!==false;
- if(S.sms){
-  el.innerHTML=`<h3>Phone number check by SMS: ON${S.smsTest?' (TEST MODE: codes are only written in the server log)':''}</h3>
-   <p class="small mute">Every phone that scans a table's code must enter its phone number and type the code we send it by SMS before it can order. Each order shows the guest's number, so an order from outside the shop can be traced. A phone's session ends once all its orders are served and paid; to order again the guest scans the code again.
-   Guests who get no SMS can tap "No SMS? Ask a waiter": they then appear in the blue bar at the top, with Allow and Refuse.</p>
-   <p class="small mute">To go back to waiter approval only, remove the TWILIO_ settings in Render.</p>`;
-  return}
- el.innerHTML=`<h3>Staff must allow each new phone</h3>
-  <p class="small mute">Stops jokes from people who kept the QR code (or a photo of it) at home. When a phone scans a table's code, guests can look at the menu straight away, but they can only send an order after a waiter taps <b>Allow</b> in the blue bar at the top of this dashboard. If nobody is sitting at that table, tap <b>Refuse</b>.
-  Once one phone at a table is allowed, it shows a 4-digit table code: friends at the same table type it to order without waiting. The code changes every time you press "Validate and free".</p>
-  <p class="small mute">Phone number check by SMS: not set up. Add the Twilio settings in Render (see the README) and it replaces this approval.</p>
-  <div class="gr"><b style="color:${on?'var(--ok)':'#f08a8a'}">${on?'ON (recommended)':'OFF: any phone that scans can order'}</b>
-   <button class="btn sm ${on?'ghost':''}" data-g="${on?'off':'on'}">${on?'Turn off':'Turn on'}</button></div>`;
- el.onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;
-  if(b.dataset.g==='off'&&!confirm('Turn off? Then anyone with a photo of a QR code can order from home.'))return;
-  b.disabled=true;
-  try{await api('/api/owner/approve','POST',{on:b.dataset.g==='on'});S=await api('/api/owner/state');drawGeo();toast(b.dataset.g==='on'?'New phones now need to be allowed':'Approval turned off')}
-  catch(err){b.disabled=false;toast(err.message)}};
+ const el=$('#geo');if(!el)return;
+ el.innerHTML=`<h3>Who is ordering</h3>
+  <p class="small mute">Before ordering, every guest types their first name, family name and phone number. They are shown on each of their orders (tap the number to call), so an order from someone playing around at home can be traced. A guest's session ends once all their orders are served and paid; to order again they scan the code again.</p>
+  <p class="small mute">${S.sms?`Phone numbers are checked by SMS: guests also type a code sent to their number${S.smsTest?' (TEST MODE: codes only go to the server log)':''}.`:'Phone numbers are not checked (no SMS service is set up), so a guest could type a fake one.'}</p>`;
 }
 function chips(){const c=$('#chips');if(!c)return;c.innerHTML=(addrs||[]).map(a=>`<button class="pill" data-u="${esc(a)}">Use ${esc(a)}</button>`).join('')+(location.origin!==base?`<button class="pill" data-u="${esc(location.origin)}">Use ${esc(location.origin)}</button>`:'')}
 let qrSeq=0;

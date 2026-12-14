@@ -13,7 +13,7 @@ const MENU = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu.json'), 'utf8
 const MENU_BY_ID = Object.fromEntries(MENU.items.map(i => [i.id, i]));
 
 /* ---------- storage (one JSON file, written atomically) ---------- */
-let db = { tables: {}, orders: [], soldOut: [], pw: null, requests: [], paused: false, visits: [], approve: true, joinCodes: {} };
+let db = { tables: {}, orders: [], soldOut: [], pw: null, requests: [], paused: false, visits: [] };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) }; } catch (e) { /* first run */ }
 let saveT = null;
 function save() {
@@ -49,27 +49,24 @@ if (process.env.OWNER_PASSWORD) {
   }
   ownerCheck = pw => safeEq(hashPw(pw, db.pw.salt), db.pw.hash);
 }
-/* ---------- guest visits (stop a QR code taken home from ordering) ----------
-   Scanning a table's code starts a "visit" on that phone. A new visit can look at the menu and
-   fill its cart, but it can only send orders or call the staff once it is allowed:
-   - a waiter taps "Allow" for it on the owner dashboard (staff can see whether someone is
-     really sitting at that table, so a joke from home is simply refused), or
-   - the guest types the table code shown on a phone already allowed at that table (friends
-     sitting together). The code is 4 digits, changes each time the table is freed, and wrong
-     guesses are limited, so it cannot be found from home.
-   A visit ends when the owner frees the table, refuses the phone or makes a new QR code for the
-   table, after VISIT_IDLE without activity (if it has no open orders) or after VISIT_MAX in total.
-   The owner can switch approval off (then every scan may order, as before). */
+/* ---------- guest visits (who is ordering) ----------
+   Scanning a table's code starts a "visit" on that phone. Before it can order or call the
+   staff, the guest types their first name, family name and phone number. These are saved
+   with each of their orders, so staff can see who ordered and trace an order placed from
+   outside the shop (someone playing around at home has to leave their name and number).
+   The numbers are not checked unless the SMS settings below are added: then the guest must
+   also type a code sent to that number.
+   A visit ends once all its orders are served and paid, when the owner frees the table,
+   refuses the phone or makes a new QR code for the table, after VISIT_IDLE without activity
+   (if it has no open orders) or after VISIT_MAX in total. */
 const VISIT_IDLE = (Number(process.env.VISIT_IDLE_MINUTES) || 120) * 60000;
 const VISIT_MAX = (Number(process.env.VISIT_MAX_HOURS) || 6) * 3600000;
-const PENDING_MAX = 30 * 60000;      // an unanswered phone gives up after 30 min
+const PENDING_MAX = 30 * 60000;      // a phone that never fills in its details gives up after 30 min
 const visitHits = new Map();         // table -> [timestamps]
-const codeFails = new Map();         // table -> [timestamps of wrong table codes]
-const approveOn = () => db.approve !== false;
-const joinCode = n => db.joinCodes[n] || (db.joinCodes[n] = String(crypto.randomInt(0, 10000)).padStart(4, '0'));
+const cleanName = s => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+const okName = s => /^[\p{L}][\p{L}\p{M}' .\-]{0,39}$/u.test(s);
 function endVisits(n) {
   const now = Date.now(); db.visits.forEach(v => { if (v.table === Number(n) && !v.endedAt) v.endedAt = now; });
-  delete db.joinCodes[Number(n)]; codeFails.delete(String(n));
 }
 function liveVisit(id, n) {
   const v = id && db.visits.find(x => x.id === id && x.table === Number(n));
@@ -87,18 +84,10 @@ function needVisit(body, n) {
   v.lastAt = Date.now();
   return v;
 }
-/* true when the code is right; throws when this table has had too many wrong codes */
-function checkCode(n, code) {
-  const now = Date.now(), f = (codeFails.get(n) || []).filter(t => now - t < 600000);
-  if (f.length >= 6) throw new HttpErr(429, 'TOO_MANY_CODES');
-  if (db.joinCodes[Number(n)] && safeEq(String(code), db.joinCodes[Number(n)])) return true;
-  f.push(now); codeFails.set(n, f); return false;
-}
-/* ---------- SMS phone check (replaces waiter approval once the Twilio keys are set) ----------
+/* ---------- optional SMS check of the phone number (off until the Twilio keys are set) ----------
    With TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM (or TWILIO_MESSAGING_SERVICE_SID)
-   set, a new phone must enter its number and type the 6-digit code sent to it by SMS before it
-   can order. Staff see the number on each of its orders. The phone's session ends when all its
-   orders are served and paid. Without those keys, waiter approval (above) stays in use.
+   set, after entering their details the guest must also type the 6-digit code sent to that
+   number. Without those keys, the details alone let the guest order.
    SMS_TEST_LOG=1 prints codes in the server log instead of sending them: for testing only. */
 const TW = { sid: process.env.TWILIO_ACCOUNT_SID || '', token: process.env.TWILIO_AUTH_TOKEN || '',
   from: process.env.TWILIO_FROM || '', msid: process.env.TWILIO_MESSAGING_SERVICE_SID || '' };
@@ -142,9 +131,8 @@ const SMS_TEXT = {
   ar: c => `Doza Coffee: رمزك هو ${c}. صالح لمدة 10 دقائق.`
 };
 const codeHash = (v, c) => crypto.createHash('sha256').update(v.id + ':' + c).digest('hex');
-/* end the visits of table n whose orders are all served and paid (SMS mode) */
+/* end the visits of table n whose orders are all served and paid */
 function closeDoneVisits(n) {
-  if (!smsOn()) return;
   const now = Date.now();
   for (const v of db.visits) {
     if (v.table !== Number(n) || v.endedAt || !v.ok) continue;
@@ -152,9 +140,8 @@ function closeDoneVisits(n) {
     if (os.length && os.every(o => (o.status === 'served' || o.status === 'closed') && o.paid)) { v.endedAt = now; v.done = true; }
   }
 }
-const visitState = v => ({ visit: v.id, ok: !!v.ok, mode: smsOn() ? 'sms' : 'staff',
-  code: v.ok && !smsOn() ? joinCode(v.table) : null,
-  smsTo: !v.ok && v.sms ? v.sms.phone : '', askStaff: !!v.askStaff });
+const visitState = v => ({ visit: v.id, ok: !!v.ok, mode: smsOn() ? 'sms' : 'form',
+  first: v.first || '', last: v.last || '', smsTo: !v.ok && v.sms ? v.sms.phone : '', askStaff: !!v.askStaff });
 
 function safeEq(a, b) { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); }
 save();
@@ -278,7 +265,7 @@ async function handle(req, res) {
     const ok = !!(v && v.ok), vid = String(url.searchParams.get('visit') || '');
     const old = !v && vid && db.visits.find(x => x.id === vid && x.table === Number(n));
     return json(res, 200, { table: Number(n), soldOut: db.soldOut, paused: !!db.paused, visit: !!v, ok,
-      refused: !!(old && old.refused), done: !!(old && old.done), ...(v ? visitState(v) : { mode: smsOn() ? 'sms' : 'staff' }), visit: !!v,
+      refused: !!(old && old.refused), done: !!(old && old.done), ...(v ? visitState(v) : { mode: smsOn() ? 'sms' : 'form' }), visit: !!v,
       orders: ok ? openOrders(n).map(publicOrder) : [],
       requests: ok ? db.requests.filter(r => r.table === Number(n) && !r.done).map(r => r.kind) : [] });
   }
@@ -286,26 +273,16 @@ async function handle(req, res) {
     const body = await readBody(req);
     const n = tableByToken(String(body.token || ''));
     if (!n) throw new HttpErr(404, 'This QR code is not valid.');
-    const code = smsOn() ? '' : String(body.code || '').replace(/\D/g, '').slice(0, 4);
     const cur = liveVisit(String(body.visit || ''), n);
-    if (cur) {
-      cur.lastAt = Date.now();
-      if (!cur.ok && code) {
-        if (!checkCode(n, code)) throw new HttpErr(403, 'BAD_CODE');
-        cur.ok = true; cur.by = 'code'; save(); broadcast('change');
-      }
-      return json(res, 200, visitState(cur));
-    }
-    if (code && !checkCode(n, code)) throw new HttpErr(403, 'BAD_CODE');
+    if (cur) { cur.lastAt = Date.now(); return json(res, 200, visitState(cur)); }
     const now = Date.now(), hits = (visitHits.get(n) || []).filter(t => now - t < 600000);
     if (hits.length >= 15) throw new HttpErr(429, 'Too many phones on this table. Please ask the staff.');
     hits.push(now); visitHits.set(n, hits);
-    const v = { id: 'v' + crypto.randomBytes(8).toString('hex'), table: Number(n), startedAt: now, lastAt: now, endedAt: 0,
-      ok: smsOn() ? false : !approveOn() || !!code, by: smsOn() ? '' : !approveOn() ? 'auto' : code ? 'code' : '' };
-    db.visits.push(v); save(); if (!smsOn()) broadcast(v.ok ? 'change' : 'visit');
+    const v = { id: 'v' + crypto.randomBytes(8).toString('hex'), table: Number(n), startedAt: now, lastAt: now, endedAt: 0, ok: false };
+    db.visits.push(v); save();
     return json(res, 200, visitState(v));
   }
-  /* SMS mode: send a code to the guest's phone, then check it */
+  /* the guest's details (name, family name, phone); with SMS on, then the code sent to the phone */
   if (m === 'POST' && (p === '/api/visit/phone' || p === '/api/visit/verify' || p === '/api/visit/staff')) {
     const body = await readBody(req);
     const n = tableByToken(String(body.token || ''));
@@ -318,10 +295,12 @@ async function handle(req, res) {
       if (!v.askStaff) { v.askStaff = true; save(); broadcast('visit'); }
       return json(res, 200, visitState(v));
     }
-    if (!smsOn()) throw new HttpErr(400, 'SMS_OFF');
     if (p === '/api/visit/phone') {
-      const phone = normPhone(body.phone);
+      const first = cleanName(body.first), last = cleanName(body.last), phone = normPhone(body.phone);
+      if (!okName(first) || !okName(last)) throw new HttpErr(400, 'BAD_NAME');
       if (!phone) throw new HttpErr(400, 'BAD_PHONE');
+      v.first = first; v.last = last;
+      if (!smsOn()) { v.ok = true; v.by = 'form'; v.phone = phone; save(); broadcast('change'); return json(res, 200, visitState(v)); }
       const now = Date.now(), ip = clientIp(req);
       if (v.sms && now - v.sms.sentAt < 45000) throw new HttpErr(429, 'SMS_WAIT');
       const keys = [['ph:' + phone, 3, 1800000], ['t:' + n, 10, 900000], ['ip:' + ip, 20, 900000], ['all', SMS_PER_HOUR, 3600000]];
@@ -332,6 +311,7 @@ async function handle(req, res) {
       v.sms = { phone, hash: codeHash(v, c), exp: now + CODE_TTL, tries: 0, sentAt: now };
       save(); return json(res, 200, visitState(v));
     }
+    if (!smsOn()) throw new HttpErr(400, 'SMS_OFF');
     const c = String(body.code || '').replace(/\D/g, '');
     if (!v.sms) throw new HttpErr(400, 'CODE_EXPIRED');
     if (Date.now() > v.sms.exp) { v.sms.hash = ''; throw new HttpErr(410, 'CODE_EXPIRED'); }
@@ -350,7 +330,7 @@ async function handle(req, res) {
     const now = Date.now(), hits = (tableHits.get(n) || []).filter(t => now - t < 300000);
     if (hits.length >= 8 || openOrders(n).length >= 15) throw new HttpErr(429, 'Too many orders from this table. Please ask the staff.');
     const o = buildOrder(body, n);
-    o.visit = v.id; o.newPhone = !db.orders.some(x => x.visit === v.id); o.phone = v.phone || '';
+    o.visit = v.id; o.newPhone = !db.orders.some(x => x.visit === v.id); o.phone = v.phone || ''; o.guest = [v.first, v.last].filter(Boolean).join(' ');
     hits.push(now); tableHits.set(n, hits);
     db.orders.push(o); save(); broadcast('order');
     return json(res, 200, { order: publicOrder(o) });
@@ -417,9 +397,9 @@ async function handle(req, res) {
         shop: MENU.shop, currency: MENU.currency, currencyAfter: !!MENU.currencyAfter, locale: MENU.locale || 'en-US',
         menu: MENU.items, soldOut: db.soldOut, paused: !!db.paused,
         orders: db.orders.filter(isLive).map(o => ({ ...o, pay: o.pay || 'later', paid: !!o.paid })),
-        approve: approveOn(), sms: smsOn(), smsTest: SMS_TEST,
-        pending: db.visits.filter(v => !v.ok && (!smsOn() || v.askStaff) && liveVisit(v.id, v.table)).map(v => ({ id: v.id, table: v.table, at: v.startedAt, sms: smsOn() })),
-        codes: Object.fromEntries(Object.keys(db.tables).filter(n => db.visits.some(v => v.table === Number(n) && v.ok && !v.endedAt) && db.joinCodes[n]).map(n => [n, db.joinCodes[n]])),
+        sms: smsOn(), smsTest: SMS_TEST,
+        pending: db.visits.filter(v => !v.ok && v.askStaff && liveVisit(v.id, v.table))
+          .map(v => ({ id: v.id, table: v.table, at: v.startedAt, sms: true, guest: [v.first, v.last].filter(Boolean).join(' '), phone: v.sms ? v.sms.phone : '' })),
         requests: db.requests.filter(r => !r.done),
         tables: Object.keys(db.tables).map(n => ({ n: Number(n), token: db.tables[n] })),
         today: {
@@ -431,7 +411,7 @@ async function handle(req, res) {
           recent: db.orders.filter(o => dayKey(o.createdAt) === today)
                     .sort((a, b) => b.createdAt - a.createdAt).slice(0, 40)
                     .map(o => ({ id: o.id, table: o.table, total: o.total, status: o.status, createdAt: o.createdAt, items: o.items,
-                      pay: o.pay || 'later', paid: !!o.paid, leftUnpaid: !!o.leftUnpaid, phone: o.phone || '' }))
+                      pay: o.pay || 'later', paid: !!o.paid, leftUnpaid: !!o.leftUnpaid, phone: o.phone || '', guest: o.guest || '' }))
         }
       });
     }
@@ -485,14 +465,8 @@ async function handle(req, res) {
     if (m === 'POST' && (mm = /^\/api\/owner\/visit\/(v[0-9a-f]+)\/(allow|refuse)$/.exec(p))) {
       const v = db.visits.find(x => x.id === mm[1]);
       if (!v || !liveVisit(v.id, v.table)) throw new HttpErr(404, 'That phone already left.');
-      if (mm[2] === 'allow') { v.ok = true; v.by = 'staff'; if (!smsOn()) joinCode(v.table); }
+      if (mm[2] === 'allow') { v.ok = true; v.by = 'staff'; if (v.sms) v.phone = v.sms.phone + ' (not checked)'; }
       else { v.endedAt = Date.now(); v.refused = true; }
-      save(); broadcast('change'); return json(res, 200, { ok: true });
-    }
-    if (m === 'POST' && p === '/api/owner/approve') {
-      const body = await readBody(req);
-      db.approve = !!body.on;
-      if (!db.approve) db.visits.forEach(v => { if (!v.endedAt && !v.ok) { v.ok = true; v.by = 'auto'; } });
       save(); broadcast('change'); return json(res, 200, { ok: true });
     }
     if (m === 'POST' && (mm = /^\/api\/owner\/table\/(\d+)\/regenerate$/.exec(p))) {

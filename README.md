@@ -64,35 +64,26 @@ amount is recorded under "left without paying" in "Today".
 To change items, prices or options, edit menu.json and restart.
 A lost or leaked QR code can be replaced with "New code for this table".
 
-## Stopping orders from outside the shop (QR code taken home)
-A photo of a QR code works anywhere, so the code alone cannot prove a guest is in the shop.
-Instead, every new phone has to be allowed before it can order:
-- A guest scans the code and can browse and fill a cart straight away, but "Confirm" says
-  "Waiting for the waiter to confirm".
-- The dashboard beeps and shows a blue bar on every tab: "Table 5: a new phone wants to order".
-  Tap Allow if someone is sitting at table 5, Refuse if not. A joke from home is just refused.
-- Once a phone is allowed it shows a 4-digit table code. Friends at the same table type that
-  code and can order at once, without waiting for staff. The code changes every time you press
-  "Validate and free", and after 6 wrong guesses in 10 minutes the table stops accepting codes
-  (staff can still allow phones), so it cannot be guessed from home.
-- A phone loses access when you free its table, refuse it, or make a new code for the table, and
-  after 2 hours without activity or 6 hours in total. It then has to scan again and be allowed again.
-"Staff must allow each new phone" can be switched off in the QR codes tab (then any phone that scans
-can order). It is on by default, including after the free Render plan sleeps.
+## Who is ordering (stops jokes from a QR code taken home)
+Before ordering, every guest types their first name, family name and phone number, then goes
+straight to the menu. No code and no waiter step.
+- Staff see the name and number on each order and in "Today" (tap the number to call it), so an
+  order from someone playing around at home can be traced back to them.
+- The phone remembers the guest's details, so regulars do not retype them.
+- A guest's session ends once all their orders are served and paid. It also ends when you press
+  "Validate and free" for the table or make a new code for the table, after 2 hours without
+  activity, or after 6 hours in total. To order again the guest scans the code again.
+- The number is not checked, so a fake one is possible. To check numbers, add the SMS settings below.
+- Names and numbers are deleted with the orders, 3 days after the table is closed.
 Optional: VISIT_IDLE_MINUTES (default 120) and VISIT_MAX_HOURS (default 6).
 
-## Phone number check by SMS (replaces waiter approval once set up)
-When the SMS settings below are added in Render, every phone that scans a table's code must:
-enter its phone number -> receive a 6-digit code by SMS -> type it -> then it can order.
-- Staff see the guest's number on each order (tap it to call), so an order from outside the shop
-  can be traced. Numbers are deleted with the orders, 3 days after the table is closed.
-- The phone's session ends once all its orders are served and paid. To order again the guest
-  scans the QR code again and gets a new code.
-- "No SMS? Ask a waiter" puts the guest in the blue bar on the dashboard, where staff can Allow them.
-- Limits keep the SMS bill safe: 1 code per 45 seconds per phone, 3 codes per number per 30 min,
-  10 per table per 15 min, 20 per internet address per 15 min, SMS_MAX_PER_HOUR in total (default 60).
-  A code is valid 10 minutes and allows 5 tries.
-Until these settings exist, the waiter approval described above stays in use, unchanged.
+## Optional: checking phone numbers by SMS (paid, off for now)
+If the SMS settings below are added in Render, after typing their details the guest must also
+type a 6-digit code sent by SMS to that number. "No SMS? Ask a waiter" then puts them in the
+blue bar on the dashboard, where staff can Allow or Refuse them.
+Limits keep the SMS bill safe: 1 code per 45 seconds per phone, 3 codes per number per 30 min,
+10 per table per 15 min, 20 per internet address per 15 min, SMS_MAX_PER_HOUR in total (default 60).
+A code is valid 10 minutes and allows 5 tries.
 
 What to set up (Twilio, paid):
 1. Create an account at twilio.com and upgrade it from the free trial (a trial account only sends
@@ -110,10 +101,10 @@ What to set up (Twilio, paid):
      TWILIO_MESSAGING_SERVICE_SID    if you use a Messaging Service (starts with MG)
    Optional: SMS_DEFAULT_COUNTRY (default 213, used when a guest types 05.., 06.., 07..)
              SMS_MAX_PER_HOUR (default 60)
-   Saving the variables restarts the service; the QR codes tab then says "Phone number check by
-   SMS: ON". Test it with your own phone. If a text does not arrive, Render's Logs show Twilio's
+   Saving the variables restarts the service; the QR codes tab then says that phone numbers are
+   checked by SMS. Test it with your own phone. If a text does not arrive, Render's Logs show Twilio's
    reason (lines starting with "SMS:").
-To go back to waiter approval, delete the TWILIO_ variables.
+To stop checking numbers by SMS, delete the TWILIO_ variables.
 SMS_TEST_LOG=1 writes codes to the server log instead of sending them: only for testing, never live.
 
 ## Changing the branding
