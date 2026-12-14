@@ -81,6 +81,41 @@ Instead, every new phone has to be allowed before it can order:
 can order). It is on by default, including after the free Render plan sleeps.
 Optional: VISIT_IDLE_MINUTES (default 120) and VISIT_MAX_HOURS (default 6).
 
+## Phone number check by SMS (replaces waiter approval once set up)
+When the SMS settings below are added in Render, every phone that scans a table's code must:
+enter its phone number -> receive a 6-digit code by SMS -> type it -> then it can order.
+- Staff see the guest's number on each order (tap it to call), so an order from outside the shop
+  can be traced. Numbers are deleted with the orders, 3 days after the table is closed.
+- The phone's session ends once all its orders are served and paid. To order again the guest
+  scans the QR code again and gets a new code.
+- "No SMS? Ask a waiter" puts the guest in the blue bar on the dashboard, where staff can Allow them.
+- Limits keep the SMS bill safe: 1 code per 45 seconds per phone, 3 codes per number per 30 min,
+  10 per table per 15 min, 20 per internet address per 15 min, SMS_MAX_PER_HOUR in total (default 60).
+  A code is valid 10 minutes and allows 5 tries.
+Until these settings exist, the waiter approval described above stays in use, unchanged.
+
+What to set up (Twilio, paid):
+1. Create an account at twilio.com and upgrade it from the free trial (a trial account only sends
+   texts to numbers you have verified yourself). Add credit.
+2. In the Twilio Console, Messaging -> Settings -> Geo permissions: tick Algeria (and any other
+   country your guests' numbers come from).
+3. Get a sender: buy a Twilio phone number that can send SMS, or register an alphanumeric sender ID
+   such as DOZA if Twilio allows one for Algeria. Twilio's "SMS guidelines" page for Algeria says
+   which senders work there; follow it. Optionally put the sender in a Messaging Service.
+4. In Render -> DOZAcofee -> Environment, add:
+     TWILIO_ACCOUNT_SID              from the Twilio Console home page (starts with AC)
+     TWILIO_AUTH_TOKEN               from the same page (keep it secret)
+     TWILIO_FROM                     the sender: the Twilio number in +1... form, or the sender ID
+       or, instead of TWILIO_FROM:
+     TWILIO_MESSAGING_SERVICE_SID    if you use a Messaging Service (starts with MG)
+   Optional: SMS_DEFAULT_COUNTRY (default 213, used when a guest types 05.., 06.., 07..)
+             SMS_MAX_PER_HOUR (default 60)
+   Saving the variables restarts the service; the QR codes tab then says "Phone number check by
+   SMS: ON". Test it with your own phone. If a text does not arrive, Render's Logs show Twilio's
+   reason (lines starting with "SMS:").
+To go back to waiter approval, delete the TWILIO_ variables.
+SMS_TEST_LOG=1 writes codes to the server log instead of sending them: only for testing, never live.
+
 ## Changing the branding
 The shop name, tagline, currency and the whole menu live in menu.json.
 Prices are plain numbers. "currency" is the symbol, "currencyAfter": true puts it after the number

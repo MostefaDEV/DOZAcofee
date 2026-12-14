@@ -148,6 +148,10 @@ input,select,textarea{font:inherit;color:inherit}
 .gate p{margin:6px 0 14px}
 .gate h3{font-size:20px}
 .codein{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.codein input.ph{width:100%;max-width:230px;letter-spacing:.04em;font-size:20px;direction:ltr}
+.codein input.sc{width:170px}
+.gate .links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.gate .links button{border:0;background:transparent;text-decoration:underline;color:var(--soft);font-size:14px;padding:6px}
 .codein input{width:130px;text-align:center;font-size:24px;letter-spacing:.3em;font-weight:800;padding:9px;border:0;border-radius:10px;
  box-shadow:inset 0 0 0 1.5px var(--rule);background:var(--paper);color:var(--ink)}
 .tcode{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 16px;border-radius:11px;box-shadow:inset 0 0 0 1.5px var(--rule)}
@@ -301,6 +305,14 @@ const UI={
   wrongcode:'Wrong code. Check the code on your friend\u2019s phone.',toomany:'Too many wrong codes. Please wait for the waiter.',
   allowed:'Confirmed! You can order now.',tablecode:'Table code',tablecodetxt:'Friends at your table can type this code to order right away.',
   refused:'This phone was not allowed to order from this table. If you are sitting at the table, please ask a waiter.',waitbtn:'Waiting for the waiter to confirm',
+  phtitle:'Confirm your phone number',phtxt:'To order at table {n}, enter your phone number. We will send you a code by SMS.',
+  sendcode:'Send the code',phnote:'Your number is only shown to the café staff, with your orders.',
+  codetitle:'Enter the code',codetxt:'We sent a 6-digit code by SMS to {p}.',verify:'Confirm',resend:'Send a new code',changenum:'Change number',
+  nosms:'No SMS? Ask a waiter',staffasked:'A waiter has been asked to confirm you.',badphone:'This phone number is not valid.',
+  smsfail:'We could not send the SMS. Check the number, or ask a waiter.',smswait:'Please wait a moment before asking for a new code.',
+  smslimit:'Too many codes were sent. Please ask a waiter.',codeexp:'This code has expired. Ask for a new one.',wrongsms:'Wrong code. Try again.',
+  toomanysms:'Too many wrong codes. Ask for a new code.',phfirst:'Confirm your phone number first',
+  donetxt:'Everything is served and paid. Thank you! To order again, scan the QR code on your table.',
   retry:'Try again',ended:'This visit has ended. To order, scan the QR code on your table again.',
   st_new:'Received',st_preparing:'Being prepared',st_ready:'Ready - coming to your table',st_served:'Served - enjoy!'},
  fr:{table:'Table',soldout:'Épuisé',optional:'facultatif',close:'Fermer',add:'Ajouter',yourorder:'Votre commande',
@@ -325,6 +337,14 @@ const UI={
   wrongcode:'Code incorrect. Vérifiez le code sur le téléphone de votre ami.',toomany:'Trop de codes incorrects. Attendez le serveur.',
   allowed:'Confirmé ! Vous pouvez commander.',tablecode:'Code de table',tablecodetxt:'Vos amis à cette table peuvent taper ce code pour commander tout de suite.',
   refused:'Ce téléphone n\u2019a pas été autorisé à commander à cette table. Si vous êtes à la table, demandez à un serveur.',waitbtn:'En attente de la confirmation du serveur',
+  phtitle:'Confirmez votre numéro',phtxt:'Pour commander à la table {n}, entrez votre numéro de téléphone. Nous vous enverrons un code par SMS.',
+  sendcode:'Envoyer le code',phnote:'Votre numéro n\u2019est visible que par le personnel du café, avec vos commandes.',
+  codetitle:'Entrez le code',codetxt:'Nous avons envoyé un code à 6 chiffres par SMS au {p}.',verify:'Valider',resend:'Envoyer un nouveau code',changenum:'Changer de numéro',
+  nosms:'Pas de SMS ? Demandez à un serveur',staffasked:'Un serveur a été prévenu pour vous confirmer.',badphone:'Ce numéro n\u2019est pas valide.',
+  smsfail:'Impossible d\u2019envoyer le SMS. Vérifiez le numéro ou demandez à un serveur.',smswait:'Patientez un instant avant de demander un nouveau code.',
+  smslimit:'Trop de codes envoyés. Demandez à un serveur.',codeexp:'Ce code a expiré. Demandez-en un nouveau.',wrongsms:'Code incorrect. Réessayez.',
+  toomanysms:'Trop de codes incorrects. Demandez un nouveau code.',phfirst:'Confirmez d\u2019abord votre numéro',
+  donetxt:'Tout est servi et payé. Merci ! Pour commander à nouveau, scannez le QR code de votre table.',
   retry:'Réessayer',ended:'Cette visite est terminée. Pour commander, scannez à nouveau le QR code de votre table.',
   st_new:'Reçue',st_preparing:'En préparation',st_ready:'Prête, on vous l\u2019apporte',st_served:'Servie, bon appétit !'},
  ar:{table:'طاولة',soldout:'نفد',optional:'اختياري',close:'إغلاق',add:'أضف إلى الطلب',yourorder:'طلبك',
@@ -349,6 +369,14 @@ const UI={
   wrongcode:'رمز خاطئ. تحقّق من الرمز على هاتف صديقك.',toomany:'محاولات خاطئة كثيرة. يرجى انتظار النادل.',
   allowed:'تم التأكيد! يمكنك الطلب الآن.',tablecode:'رمز الطاولة',tablecodetxt:'يمكن لأصدقائك على هذه الطاولة إدخال هذا الرمز للطلب مباشرة.',
   refused:'لم يُسمح لهذا الهاتف بالطلب من هذه الطاولة. إذا كنت جالساً على الطاولة، اسأل النادل.',waitbtn:'في انتظار تأكيد النادل',
+  phtitle:'أكّد رقم هاتفك',phtxt:'للطلب من الطاولة {n}، أدخل رقم هاتفك. سنرسل لك رمزاً عبر رسالة قصيرة.',
+  sendcode:'أرسل الرمز',phnote:'رقمك يظهر فقط لعمال المقهى مع طلباتك.',
+  codetitle:'أدخل الرمز',codetxt:'أرسلنا رمزاً من 6 أرقام عبر رسالة قصيرة إلى {p}.',verify:'تأكيد',resend:'أرسل رمزاً جديداً',changenum:'غيّر الرقم',
+  nosms:'لم تصلك الرسالة؟ اسأل النادل',staffasked:'تم إبلاغ النادل لتأكيدك.',badphone:'رقم الهاتف غير صالح.',
+  smsfail:'تعذّر إرسال الرسالة. تحقّق من الرقم أو اسأل النادل.',smswait:'انتظر قليلاً قبل طلب رمز جديد.',
+  smslimit:'تم إرسال رموز كثيرة. يرجى سؤال النادل.',codeexp:'انتهت صلاحية الرمز. اطلب رمزاً جديداً.',wrongsms:'رمز خاطئ. حاول مجدداً.',
+  toomanysms:'محاولات خاطئة كثيرة. اطلب رمزاً جديداً.',phfirst:'أكّد رقم هاتفك أولاً',
+  donetxt:'تم تقديم كل شيء ودفعه. شكراً لك! للطلب مجدداً، امسح رمز QR الموجود على طاولتك.',
   retry:'حاول مجدداً',ended:'انتهت هذه الزيارة. للطلب، امسح رمز QR الموجود على طاولتك مجدداً.',
   st_new:'تم الاستلام',st_preparing:'قيد التحضير',st_ready:'جاهز، في طريقه إليك',st_served:'تم التقديم، بالهناء!'}};
 const LANGS=[['en','EN'],['fr','FR'],['ar','ع']];
@@ -369,7 +397,7 @@ const token=location.pathname.split('/').filter(Boolean).pop();
 let MENU=[],CUR='',SHOP='',TAG='',CATS=[],soldOut=[],table=0,orders=[],cart=[],gNote='',hadOpen=false,paused=false,reqs=[];
 let CURAFTER=false,LOCALE='en-US';
 /* visit = this phone's session at this table (see server.js). gate = why ordering is blocked, if it is. */
-let visitOk=false,gate='',payChoice='',busyGate=false,tcode='';
+let visitOk=false,gate='',payChoice='',busyGate=false,tcode='',mode='staff',smsTo='',askStaff=false,changeNum=false;
 const VKEY='doza.visit.'+token;
 let visit='';try{visit=localStorage.getItem(VKEY)||''}catch(e){}
 const setVisit=v=>{visit=v||'';try{v?localStorage.setItem(VKEY,v):localStorage.removeItem(VKEY)}catch(e){}};
@@ -386,14 +414,34 @@ async function api(url,body){
   throw e}
  return d;
 }
-const errMsg=(err,fb)=>err.message==='VISIT_ENDED'?T('ended'):err.message==='NOT_ALLOWED'?T('waitbtn'):err.message==='PAUSED'?T('paused'):(err.message||fb||T('failed'));
+const SMSERR={BAD_PHONE:'badphone',SMS_FAILED:'smsfail',SMS_WAIT:'smswait',SMS_LIMIT:'smslimit',CODE_EXPIRED:'codeexp',BAD_CODE:'wrongsms',TOO_MANY_CODES:'toomanysms'};
+const waitKey=()=>mode==='sms'?'phfirst':'waitbtn';
+const errMsg=(err,fb)=>err.message==='VISIT_ENDED'?T('ended'):err.message==='NOT_ALLOWED'?T(waitKey()):err.message==='PAUSED'?T('paused'):(err.message||fb||T('failed'));
 /* start (or resume) this phone's visit. A new phone waits until a waiter allows it,
    or until the guest types the table code from a phone already allowed at this table. */
+function applyVisit(d){
+ const was=visitOk;visitOk=!!d.ok;tcode=d.code||'';mode=d.mode||mode;smsTo=d.smsTo||'';askStaff=!!d.askStaff;
+ if(visitOk){gate='';changeNum=false}else if(d.visit)gate='pending';
+ return was;
+}
+/* SMS mode: send the code to the guest's number, check it, or ask a waiter instead */
+async function smsStep(path,extra){
+ if(busyGate)return;busyGate=true;
+ try{const d=await api(path,{token,visit,lang:LANG,...extra});const was=applyVisit(d);
+  if(path==='/api/visit/phone')changeNum=false;
+  if(visitOk&&!was)toast(T('allowed'));
+  if(visitOk)await poll().catch(()=>{});
+ }catch(e){
+  if(e.message==='SMS_OFF'){busyGate=false;return startVisit()}
+  if(e.message==='CODE_EXPIRED'||e.message==='TOO_MANY_CODES')smsTo='';
+  toast(SMSERR[e.message]?T(SMSERR[e.message]):errMsg(e));
+ }finally{busyGate=false;$('#gate').dataset.k='';refresh()}
+}
 async function startVisit(code){
  if(busyGate)return;busyGate=true;
  try{
   const d=await api('/api/visit',{token,visit,code:code||''});setVisit(d.visit);
-  const was=visitOk;visitOk=d.ok;tcode=d.code||'';gate=d.ok?'':'pending';
+  const was=applyVisit(d);
   if(d.ok&&!was&&code)toast(T('allowed'));
   await poll().catch(()=>{});
  }catch(e){
@@ -405,9 +453,9 @@ async function startVisit(code){
 async function poll(){const d=await api('/api/table/'+encodeURIComponent(token)+'?visit='+encodeURIComponent(visit));
  table=d.table;orders=d.orders;soldOut=d.soldOut;paused=!!d.paused;reqs=d.requests||[];
  if(!visit)return;
- if(!d.visit){if(d.refused||visitOk||gate==='pending'){visitOk=false;setVisit('');gate=d.refused?'refused':'ended'}return}
+ if(!d.visit){if(d.refused||d.done||visitOk||gate==='pending'){visitOk=false;setVisit('');gate=d.refused?'refused':d.done?'done':'ended'}return}
  if(d.ok&&!visitOk&&gate==='pending')toast(T('allowed'));
- visitOk=!!d.ok;tcode=d.code||'';if(visitOk)gate='';}
+ const sm=smsTo;applyVisit({...d,visit:true});if(changeNum)smsTo='';else if(!d.smsTo&&sm&&!visitOk)smsTo=sm;}
 async function boot(){
  try{const m=await api('/api/menu');MENU=m.items;CUR=m.currency;SHOP=m.shop;TAG=m.tagline||'';CURAFTER=!!m.currencyAfter;LOCALE=m.locale||'en-US';TRANS=m.translations||{};CATS=[...new Set(MENU.map(i=>i.cat))]}
  catch(e){return fail(T('nomenu'))}
@@ -441,8 +489,15 @@ function build(){
   try{await api('/api/request',{token,kind:b.dataset.r});toast(T(b.dataset.r==='bill'?'billcoming':'waitercoming'));await poll().catch(()=>{});refresh()}
   catch(err){toast(errMsg(err))}
   b.disabled=false};
- $('#gate').onclick=e=>{if(e.target.closest('[data-start]'))startVisit()};
- $('#gate').onsubmit=e=>{e.preventDefault();const c=$('#jc').value.replace(/\D/g,'');if(c.length===4)startVisit(c);else toast(T('wrongcode'))};
+ $('#gate').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-start'))startVisit();
+  if(b.hasAttribute('data-nosms'))smsStep('/api/visit/staff',{});
+  if(b.hasAttribute('data-change')){changeNum=true;$('#gate').dataset.k='';refresh()}
+  if(b.hasAttribute('data-resend'))smsStep('/api/visit/phone',{phone:smsTo})};
+ $('#gate').onsubmit=e=>{e.preventDefault();const f=e.target.dataset.f;
+  if(f==='phone'){const v=$('#ph').value.trim();if(v.replace(/\D/g,'').length<8)return toast(T('badphone'));return smsStep('/api/visit/phone',{phone:v})}
+  if(f==='code'){const c=$('#sc').value.replace(/\D/g,'');if(c.length!==6)return toast(T('wrongsms'));return smsStep('/api/visit/verify',{code:c})}
+  const c=$('#jc').value.replace(/\D/g,'');if(c.length===4)startVisit(c);else toast(T('wrongcode'))};
  $('#myo').onclick=async e=>{const b=e.target.closest('[data-cancel]');if(!b||b.disabled)return;
   if(!confirm(T('cancelask')))return; b.disabled=true;
   try{await api('/api/cancel',{token,id:b.dataset.cancel});toast(T('cancelled'));await poll().catch(()=>{});refresh()}
@@ -451,17 +506,31 @@ function build(){
 }
 function refresh(){if(!$('#gate'))return;renderPause();renderGate();renderMenu();renderMine();renderBar();
  const ok=document.querySelector('.sheet #ok');
- if(ok&&!ok.dataset.sending){ok.disabled=paused||!visitOk;ok.textContent=paused?T('paused'):!visitOk?T(gate==='pending'?'waitbtn':gate==='refused'?'refused':'ended'):T('confirm')}}
+ if(ok&&!ok.dataset.sending){ok.disabled=paused||!visitOk;ok.textContent=paused?T('paused'):!visitOk?T(gate==='pending'?waitKey():gate==='refused'?'refused':gate==='done'?'donetxt':'ended'):T('confirm')}}
 function renderGate(){
  const el=$('#gate'),sv=document.querySelector('.service');if(sv)sv.style.display=visitOk?'':'none';
  if(visitOk){el.innerHTML=tcode?`<div class="tcode"><div><small>${esc(T('tablecode'))}</small><br><b>${esc(tcode)}</b></div><small>${esc(T('tablecodetxt'))}</small></div>`:'';return}
+ if(gate==='pending'&&mode==='sms'){
+  const k=(smsTo&&!changeNum?'code:'+smsTo:'phone')+(askStaff?':staff':'');
+  if(el.dataset.k===k)return; // keep what the guest is typing
+  el.dataset.k=k;
+  const links=`<div class="links">${smsTo&&!changeNum?`<button type="button" data-resend>${esc(T('resend'))}</button><button type="button" data-change>${esc(T('changenum'))}</button>`:''}
+   ${askStaff?'':`<button type="button" data-nosms>${esc(T('nosms'))}</button>`}</div>${askStaff?`<p class="small" style="margin:10px 0 0;font-weight:700">${esc(T('staffasked'))}</p>`:''}`;
+  el.innerHTML=smsTo&&!changeNum
+   ?`<form class="card gate" data-f="code"><h3>${esc(T('codetitle'))}</h3><p class="mute">${esc(T('codetxt').replace('{p}',smsTo))}</p>
+     <div class="codein"><input id="sc" class="sc" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••"><button class="btn">${esc(T('verify'))}</button></div>${links}</form>`
+   :`<form class="card gate" data-f="phone"><h3>${esc(T('phtitle'))}</h3><p class="mute">${esc(T('phtxt').replace('{n}',table))}</p>
+     <div class="codein"><input id="ph" class="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="05 55 12 34 56"><button class="btn">${esc(T('sendcode'))}</button></div>
+     <p class="small mute" style="margin:8px 0 0">${esc(T('phnote'))}</p>${links}</form>`;
+  return}
+ el.dataset.k='';
  if(gate==='pending'){
   if($('#jc'))return; // keep what the guest is typing
   el.innerHTML=`<form class="card gate"><div class="dots"><i></i><i></i><i></i></div><h3 style="margin-top:8px">${esc(T('waittitle'))}</h3>
    <p class="mute">${esc(T('waittxt').replace('{n}',table))}</p><p class="small mute" style="margin-bottom:4px">${esc(T('havecode'))}</p>
    <div class="codein"><input id="jc" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"><button class="btn">${esc(T('usecode'))}</button></div></form>`;
   return}
- if(!gate||gate==='ended'||gate==='refused'){el.innerHTML='';return}
+ if(!gate||gate==='ended'||gate==='refused'||gate==='done'){el.innerHTML='';return}
  el.innerHTML=`<div class="card gate"><p>${esc(gate.slice(4))}</p><button class="btn" data-start>${esc(T('retry'))}</button></div>`;
 }
 function renderPause(){const el=$('#pausebar');if(!el)return;
@@ -478,10 +547,10 @@ function renderMine(){
  if(sv)sv.querySelectorAll('[data-r]').forEach(b=>{const on=reqs.includes(b.dataset.r);
   b.classList.toggle('on',on);b.textContent=on?T(b.dataset.r==='bill'?'billcoming':'waitercoming'):T(b.dataset.r)});
  if(mine.length)hadOpen=true;
- if((gate==='ended'||gate==='refused')&&!visitOk){
+ if((gate==='ended'||gate==='refused'||gate==='done')&&!visitOk){
   /* the table was freed (or the visit timed out): this phone cannot order any more from here.
      A new visit needs a fresh scan of the code on the table (and a waiter has to allow it again). */
-  el.innerHTML=`<div class="card thanks"><h3>${esc(T('thanks'))}</h3><p class="mute">${esc(hadOpen?T('closedtxt'):'')}</p><p class="mute small">${esc(T(gate==='refused'?'refused':'ended'))}</p></div>`;
+  el.innerHTML=`<div class="card thanks"><h3>${esc(T('thanks'))}</h3><p class="mute">${esc(hadOpen&&gate!=='done'?T('closedtxt'):'')}</p><p class="mute small">${esc(T(gate==='refused'?'refused':gate==='done'?'donetxt':'ended'))}</p></div>`;
   return;
  }
  el.innerHTML=mine.map(o=>{const k=ORDER.indexOf(o.status);
@@ -531,7 +600,7 @@ function openCart(){
   <div class="ogt">${esc(T('paywhen'))}</div>
   <div class="payopts" id="pay">${[['now','paynow'],['later','paylater']].map(([k,l])=>`<button class="payopt${payChoice===k?' on':''}" data-pay="${k}"><b>${esc(T(l))}</b><small>${esc(T(l+'sub'))}</small></button>`).join('')}</div>
   <div style="display:flex;justify-content:space-between;font-weight:600;font-size:18px;margin-bottom:12px"><span>${esc(T('total'))}</span><span class="num">${fmt(cartTotal())}</span></div>
-  <button class="btn" id="ok" style="width:100%;padding:16px;font-size:17px"${paused||!visitOk?' disabled':''}>${esc(paused?T('paused'):!visitOk?T(gate==='pending'?'waitbtn':gate==='refused'?'refused':'ended'):T('confirm'))}</button></div>`;
+  <button class="btn" id="ok" style="width:100%;padding:16px;font-size:17px"${paused||!visitOk?' disabled':''}>${esc(paused?T('paused'):!visitOk?T(gate==='pending'?waitKey():gate==='refused'?'refused':gate==='done'?'donetxt':'ended'):T('confirm'))}</button></div>`;
   sheet.classList.add('open');
   const sh=$('.sh',sheet);
   $('#x',sh).onclick=closeSheet;

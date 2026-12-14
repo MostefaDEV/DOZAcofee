@@ -94,7 +94,67 @@ function checkCode(n, code) {
   if (db.joinCodes[Number(n)] && safeEq(String(code), db.joinCodes[Number(n)])) return true;
   f.push(now); codeFails.set(n, f); return false;
 }
-const visitState = v => ({ visit: v.id, ok: !!v.ok, code: v.ok ? joinCode(v.table) : null });
+/* ---------- SMS phone check (replaces waiter approval once the Twilio keys are set) ----------
+   With TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM (or TWILIO_MESSAGING_SERVICE_SID)
+   set, a new phone must enter its number and type the 6-digit code sent to it by SMS before it
+   can order. Staff see the number on each of its orders. The phone's session ends when all its
+   orders are served and paid. Without those keys, waiter approval (above) stays in use.
+   SMS_TEST_LOG=1 prints codes in the server log instead of sending them: for testing only. */
+const TW = { sid: process.env.TWILIO_ACCOUNT_SID || '', token: process.env.TWILIO_AUTH_TOKEN || '',
+  from: process.env.TWILIO_FROM || '', msid: process.env.TWILIO_MESSAGING_SERVICE_SID || '' };
+const SMS_TEST = process.env.SMS_TEST_LOG === '1';
+const smsOn = () => SMS_TEST || !!(TW.sid && TW.token && (TW.from || TW.msid));
+const SMS_COUNTRY = (process.env.SMS_DEFAULT_COUNTRY || '213').replace(/\D/g, '');
+const SMS_PER_HOUR = Number(process.env.SMS_MAX_PER_HOUR) || 60; // caps the SMS bill if someone abuses it
+const CODE_TTL = 10 * 60000;
+function normPhone(raw) {
+  let d = String(raw || '').trim().replace(/[\s().\-\/]/g, '');
+  if (d.startsWith('00')) d = '+' + d.slice(2);
+  if (d.startsWith('+')) d = '+' + d.slice(1).replace(/\D/g, '');
+  else { d = d.replace(/\D/g, ''); if (d.startsWith('0')) d = d.slice(1); d = '+' + SMS_COUNTRY + d; }
+  return /^\+[1-9]\d{7,14}$/.test(d) ? d : null;
+}
+const smsHits = new Map(); // limit key -> [timestamps]
+function underLimit(key, max, ms) {
+  const now = Date.now(), a = (smsHits.get(key) || []).filter(t => now - t < ms);
+  smsHits.set(key, a); return a.length < max;
+}
+const hit = key => smsHits.get(key).push(Date.now());
+async function sendSms(to, body) {
+  if (SMS_TEST) { console.log('[SMS test] to ' + to + ': ' + body); return; }
+  const form = new URLSearchParams({ To: to, Body: body });
+  if (TW.msid) form.set('MessagingServiceSid', TW.msid); else form.set('From', TW.from);
+  let r;
+  try {
+    r = await fetch('https://api.twilio.com/2010-04-01/Accounts/' + encodeURIComponent(TW.sid) + '/Messages.json', {
+      method: 'POST', body: form, signal: AbortSignal.timeout(15000),
+      headers: { Authorization: 'Basic ' + Buffer.from(TW.sid + ':' + TW.token).toString('base64') } });
+  } catch (e) { console.error('SMS: could not reach Twilio:', e.message); throw new HttpErr(502, 'SMS_FAILED'); }
+  if (!r.ok) {
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    console.error('SMS: Twilio refused (' + r.status + ', code ' + d.code + '): ' + d.message);
+    throw new HttpErr(502, 'SMS_FAILED');
+  }
+}
+const SMS_TEXT = {
+  en: c => `Doza Coffee: your code is ${c}. It is valid for 10 minutes.`,
+  fr: c => `Doza Coffee : votre code est ${c}. Il est valable 10 minutes.`,
+  ar: c => `Doza Coffee: رمزك هو ${c}. صالح لمدة 10 دقائق.`
+};
+const codeHash = (v, c) => crypto.createHash('sha256').update(v.id + ':' + c).digest('hex');
+/* end the visits of table n whose orders are all served and paid (SMS mode) */
+function closeDoneVisits(n) {
+  if (!smsOn()) return;
+  const now = Date.now();
+  for (const v of db.visits) {
+    if (v.table !== Number(n) || v.endedAt || !v.ok) continue;
+    const os = db.orders.filter(o => o.visit === v.id && o.status !== 'cancelled');
+    if (os.length && os.every(o => (o.status === 'served' || o.status === 'closed') && o.paid)) { v.endedAt = now; v.done = true; }
+  }
+}
+const visitState = v => ({ visit: v.id, ok: !!v.ok, mode: smsOn() ? 'sms' : 'staff',
+  code: v.ok && !smsOn() ? joinCode(v.table) : null,
+  smsTo: !v.ok && v.sms ? v.sms.phone : '', askStaff: !!v.askStaff });
 
 function safeEq(a, b) { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); }
 save();
@@ -216,8 +276,9 @@ async function handle(req, res) {
     if (!n) return json(res, 404, { error: 'invalid code' });
     const v = liveVisit(String(url.searchParams.get('visit') || ''), n);
     const ok = !!(v && v.ok), vid = String(url.searchParams.get('visit') || '');
-    const refused = !v && !!vid && db.visits.some(x => x.id === vid && x.table === Number(n) && x.refused);
-    return json(res, 200, { table: Number(n), soldOut: db.soldOut, paused: !!db.paused, visit: !!v, ok, refused, code: ok ? joinCode(n) : null,
+    const old = !v && vid && db.visits.find(x => x.id === vid && x.table === Number(n));
+    return json(res, 200, { table: Number(n), soldOut: db.soldOut, paused: !!db.paused, visit: !!v, ok,
+      refused: !!(old && old.refused), done: !!(old && old.done), ...(v ? visitState(v) : { mode: smsOn() ? 'sms' : 'staff' }), visit: !!v,
       orders: ok ? openOrders(n).map(publicOrder) : [],
       requests: ok ? db.requests.filter(r => r.table === Number(n) && !r.done).map(r => r.kind) : [] });
   }
@@ -225,7 +286,7 @@ async function handle(req, res) {
     const body = await readBody(req);
     const n = tableByToken(String(body.token || ''));
     if (!n) throw new HttpErr(404, 'This QR code is not valid.');
-    const code = String(body.code || '').replace(/\D/g, '').slice(0, 4);
+    const code = smsOn() ? '' : String(body.code || '').replace(/\D/g, '').slice(0, 4);
     const cur = liveVisit(String(body.visit || ''), n);
     if (cur) {
       cur.lastAt = Date.now();
@@ -240,8 +301,44 @@ async function handle(req, res) {
     if (hits.length >= 15) throw new HttpErr(429, 'Too many phones on this table. Please ask the staff.');
     hits.push(now); visitHits.set(n, hits);
     const v = { id: 'v' + crypto.randomBytes(8).toString('hex'), table: Number(n), startedAt: now, lastAt: now, endedAt: 0,
-      ok: !approveOn() || !!code, by: !approveOn() ? 'auto' : code ? 'code' : '' };
-    db.visits.push(v); save(); broadcast(v.ok ? 'change' : 'visit');
+      ok: smsOn() ? false : !approveOn() || !!code, by: smsOn() ? '' : !approveOn() ? 'auto' : code ? 'code' : '' };
+    db.visits.push(v); save(); if (!smsOn()) broadcast(v.ok ? 'change' : 'visit');
+    return json(res, 200, visitState(v));
+  }
+  /* SMS mode: send a code to the guest's phone, then check it */
+  if (m === 'POST' && (p === '/api/visit/phone' || p === '/api/visit/verify' || p === '/api/visit/staff')) {
+    const body = await readBody(req);
+    const n = tableByToken(String(body.token || ''));
+    if (!n) throw new HttpErr(404, 'This QR code is not valid.');
+    const v = liveVisit(String(body.visit || ''), n);
+    if (!v) throw new HttpErr(403, 'VISIT_ENDED');
+    if (v.ok) return json(res, 200, visitState(v));
+    v.lastAt = Date.now();
+    if (p === '/api/visit/staff') { // no SMS? a waiter can still allow this phone
+      if (!v.askStaff) { v.askStaff = true; save(); broadcast('visit'); }
+      return json(res, 200, visitState(v));
+    }
+    if (!smsOn()) throw new HttpErr(400, 'SMS_OFF');
+    if (p === '/api/visit/phone') {
+      const phone = normPhone(body.phone);
+      if (!phone) throw new HttpErr(400, 'BAD_PHONE');
+      const now = Date.now(), ip = clientIp(req);
+      if (v.sms && now - v.sms.sentAt < 45000) throw new HttpErr(429, 'SMS_WAIT');
+      const keys = [['ph:' + phone, 3, 1800000], ['t:' + n, 10, 900000], ['ip:' + ip, 20, 900000], ['all', SMS_PER_HOUR, 3600000]];
+      if (!keys.every(([k, mx, ms]) => underLimit(k, mx, ms))) throw new HttpErr(429, 'SMS_LIMIT');
+      const c = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+      await sendSms(phone, (SMS_TEXT[body.lang] || SMS_TEXT.en)(c));
+      keys.forEach(([k]) => hit(k));
+      v.sms = { phone, hash: codeHash(v, c), exp: now + CODE_TTL, tries: 0, sentAt: now };
+      save(); return json(res, 200, visitState(v));
+    }
+    const c = String(body.code || '').replace(/\D/g, '');
+    if (!v.sms) throw new HttpErr(400, 'CODE_EXPIRED');
+    if (Date.now() > v.sms.exp) { v.sms.hash = ''; throw new HttpErr(410, 'CODE_EXPIRED'); }
+    if (v.sms.tries >= 5) throw new HttpErr(429, 'TOO_MANY_CODES');
+    if (!v.sms.hash || !safeEq(codeHash(v, c), v.sms.hash)) { v.sms.tries++; save(); throw new HttpErr(403, 'BAD_CODE'); }
+    v.ok = true; v.by = 'sms'; v.phone = v.sms.phone; v.sms = null;
+    save(); broadcast('change');
     return json(res, 200, visitState(v));
   }
   if (m === 'POST' && p === '/api/order') {
@@ -253,7 +350,7 @@ async function handle(req, res) {
     const now = Date.now(), hits = (tableHits.get(n) || []).filter(t => now - t < 300000);
     if (hits.length >= 8 || openOrders(n).length >= 15) throw new HttpErr(429, 'Too many orders from this table. Please ask the staff.');
     const o = buildOrder(body, n);
-    o.visit = v.id; o.newPhone = !db.orders.some(x => x.visit === v.id);
+    o.visit = v.id; o.newPhone = !db.orders.some(x => x.visit === v.id); o.phone = v.phone || '';
     hits.push(now); tableHits.set(n, hits);
     db.orders.push(o); save(); broadcast('order');
     return json(res, 200, { order: publicOrder(o) });
@@ -320,8 +417,8 @@ async function handle(req, res) {
         shop: MENU.shop, currency: MENU.currency, currencyAfter: !!MENU.currencyAfter, locale: MENU.locale || 'en-US',
         menu: MENU.items, soldOut: db.soldOut, paused: !!db.paused,
         orders: db.orders.filter(isLive).map(o => ({ ...o, pay: o.pay || 'later', paid: !!o.paid })),
-        approve: approveOn(),
-        pending: db.visits.filter(v => !v.ok && liveVisit(v.id, v.table)).map(v => ({ id: v.id, table: v.table, at: v.startedAt })),
+        approve: approveOn(), sms: smsOn(), smsTest: SMS_TEST,
+        pending: db.visits.filter(v => !v.ok && (!smsOn() || v.askStaff) && liveVisit(v.id, v.table)).map(v => ({ id: v.id, table: v.table, at: v.startedAt, sms: smsOn() })),
         codes: Object.fromEntries(Object.keys(db.tables).filter(n => db.visits.some(v => v.table === Number(n) && v.ok && !v.endedAt) && db.joinCodes[n]).map(n => [n, db.joinCodes[n]])),
         requests: db.requests.filter(r => !r.done),
         tables: Object.keys(db.tables).map(n => ({ n: Number(n), token: db.tables[n] })),
@@ -334,7 +431,7 @@ async function handle(req, res) {
           recent: db.orders.filter(o => dayKey(o.createdAt) === today)
                     .sort((a, b) => b.createdAt - a.createdAt).slice(0, 40)
                     .map(o => ({ id: o.id, table: o.table, total: o.total, status: o.status, createdAt: o.createdAt, items: o.items,
-                      pay: o.pay || 'later', paid: !!o.paid, leftUnpaid: !!o.leftUnpaid }))
+                      pay: o.pay || 'later', paid: !!o.paid, leftUnpaid: !!o.leftUnpaid, phone: o.phone || '' }))
         }
       });
     }
@@ -356,13 +453,13 @@ async function handle(req, res) {
       const body = await readBody(req), o = db.orders.find(x => x.id === mm[1]);
       if (!o) throw new HttpErr(404, 'Order not found.');
       if (NEXT[o.status] !== body.status) throw new HttpErr(409, 'That order already moved on. Refreshing.');
-      o.status = body.status; o.updatedAt = Date.now(); save(); broadcast('change');
+      o.status = body.status; o.updatedAt = Date.now(); closeDoneVisits(o.table); save(); broadcast('change');
       return json(res, 200, { ok: true });
     }
     if (m === 'POST' && (mm = /^\/api\/owner\/order\/(o[0-9a-f]+)\/paid$/.exec(p))) {
       const body = await readBody(req), o = db.orders.find(x => x.id === mm[1]);
       if (!o || !isLive(o)) throw new HttpErr(404, 'Order not found.');
-      o.paid = body.paid !== false; o.updatedAt = Date.now(); save(); broadcast('change');
+      o.paid = body.paid !== false; o.updatedAt = Date.now(); closeDoneVisits(o.table); save(); broadcast('change');
       return json(res, 200, { ok: true });
     }
     if (m === 'POST' && (mm = /^\/api\/owner\/order\/(o[0-9a-f]+)\/reject$/.exec(p))) {
@@ -374,7 +471,7 @@ async function handle(req, res) {
     }
     if (m === 'POST' && (mm = /^\/api\/owner\/table\/(\d+)\/paid$/.exec(p))) {
       openOrders(mm[1]).forEach(o => { o.paid = true; o.updatedAt = Date.now(); });
-      save(); broadcast('change'); return json(res, 200, { ok: true });
+      closeDoneVisits(mm[1]); save(); broadcast('change'); return json(res, 200, { ok: true });
     }
     if (m === 'POST' && (mm = /^\/api\/owner\/table\/(\d+)\/free$/.exec(p))) {
       const body = await readBody(req), open = openOrders(mm[1]);
@@ -388,7 +485,7 @@ async function handle(req, res) {
     if (m === 'POST' && (mm = /^\/api\/owner\/visit\/(v[0-9a-f]+)\/(allow|refuse)$/.exec(p))) {
       const v = db.visits.find(x => x.id === mm[1]);
       if (!v || !liveVisit(v.id, v.table)) throw new HttpErr(404, 'That phone already left.');
-      if (mm[2] === 'allow') { v.ok = true; v.by = 'staff'; joinCode(v.table); }
+      if (mm[2] === 'allow') { v.ok = true; v.by = 'staff'; if (!smsOn()) joinCode(v.table); }
       else { v.endedAt = Date.now(); v.refused = true; }
       save(); broadcast('change'); return json(res, 200, { ok: true });
     }
