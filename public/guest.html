@@ -480,7 +480,7 @@ function renderMine(){
  if(mine.length)hadOpen=true;
  if((gate==='ended'||gate==='refused')&&!visitOk){
   /* the table was freed (or the visit timed out): this phone cannot order any more from here.
-     A new visit needs a fresh scan of the code on the table (and the shop location, if required). */
+     A new visit needs a fresh scan of the code on the table (and a waiter has to allow it again). */
   el.innerHTML=`<div class="card thanks"><h3>${esc(T('thanks'))}</h3><p class="mute">${esc(hadOpen?T('closedtxt'):'')}</p><p class="mute small">${esc(T(gate==='refused'?'refused':'ended'))}</p></div>`;
   return;
  }
