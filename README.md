@@ -65,17 +65,20 @@ To change items, prices or options, edit menu.json and restart.
 A lost or leaked QR code can be replaced with "New code for this table".
 
 ## Stopping orders from outside the shop (QR code taken home)
-Each phone that scans a table's code gets a "visit". The visit ends, and the phone can no longer
-order, call the waiter or see the table's orders, when you press "Validate and free" for that table,
-when you make a new code for the table, after 2 hours without activity, or after 6 hours in total.
-To order again, guests have to scan the code again.
-For stronger protection, turn on "Only accept orders from inside the shop" in the QR codes tab:
-stand in the shop, press "Set shop location to where I am now", then "Turn on". Phones then have to
-share their location and be within the distance you chose to start ordering. Location needs an
-https address, so use it when the site is online (Render). In Wi-Fi mode (http://192.168...) guests
-have to be on the shop Wi-Fi anyway.
-On Render's free plan this setting is lost when the service sleeps. To keep it, add these environment
-variables: SHOP_LOCATION = latitude,longitude (e.g. 36.75012,3.05874) and SHOP_RADIUS_M = 120.
+A photo of a QR code works anywhere, so the code alone cannot prove a guest is in the shop.
+Instead, every new phone has to be allowed before it can order:
+- A guest scans the code and can browse and fill a cart straight away, but "Confirm" says
+  "Waiting for the waiter to confirm".
+- The dashboard beeps and shows a blue bar on every tab: "Table 5: a new phone wants to order".
+  Tap Allow if someone is sitting at table 5, Refuse if not. A joke from home is just refused.
+- Once a phone is allowed it shows a 4-digit table code. Friends at the same table type that
+  code and can order at once, without waiting for staff. The code changes every time you press
+  "Validate and free", and after 6 wrong guesses in 10 minutes the table stops accepting codes
+  (staff can still allow phones), so it cannot be guessed from home.
+- A phone loses access when you free its table, refuse it, or make a new code for the table, and
+  after 2 hours without activity or 6 hours in total. It then has to scan again and be allowed again.
+"Staff must allow each new phone" can be switched off in the QR codes tab (then any phone that scans
+can order). It is on by default, including after the free Render plan sleeps.
 Optional: VISIT_IDLE_MINUTES (default 120) and VISIT_MAX_HOURS (default 6).
 
 ## Changing the branding

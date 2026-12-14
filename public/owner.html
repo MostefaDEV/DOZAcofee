@@ -282,7 +282,14 @@ body.owner .badge{background:#2a241c;color:#b6a894}
 .geo{margin:22px 0 6px;padding:16px;border-radius:12px;background:#1C1813;border:1px solid #322A21}
 .geo h3{font-size:16px;margin-bottom:6px}
 .geo .gr{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.geo input{width:110px}
+#pend:empty{display:none}
+#pend{max-width:1240px;margin:0 auto;padding:14px 18px 0}
+.pend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;margin-bottom:9px;border-radius:11px;
+ background:#14263b;border:1px solid #2f5a88;color:#d4e7ff}
+.pend span:first-child{flex:1;min-width:200px}
+.pend .btn{flex:none}
+.tcode{margin-top:6px;font-size:12.5px;color:#b9d8ff}
+.tcode b{letter-spacing:.15em;font-size:15px}
 </style>
 </head>
 <body class="owner">
@@ -295,7 +302,7 @@ const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'just now':m+' min ago'};
 let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
 const app=$('#app');
-let S=null,MT={},mq='',mcat='',tab='orders',known=null,knownReq=null,audio=null,es=null,base=location.origin,addrs=null;
+let S=null,MT={},mq='',mcat='',tab='orders',known=null,knownReq=null,knownPend=null,audio=null,es=null,base=location.origin,addrs=null;
 const fmt=n=>{const s=Number(n).toLocaleString(S.locale||'en-US');return S.currencyAfter?s+'\u00a0'+S.currency:S.currency+s};
 
 async function api(url,method,body){
@@ -326,14 +333,19 @@ async function load(first){
  if(knownReq){const nr=(S.requests||[]).filter(r=>!knownReq.has(r.id));
   if(nr.length){beep();toast(nr.map(r=>'Table '+r.table+(r.kind==='bill'?' wants the bill':' is calling')).join(' / '))}}
  knownReq=rids;
+ const pids=new Set((S.pending||[]).map(v=>v.id));
+ if(knownPend){const np=(S.pending||[]).filter(v=>!knownPend.has(v.id));
+  if(np.length){beep();toast('New phone at table '+np.map(v=>v.table).join(', ')+': allow it if someone is sitting there')}}
+ knownPend=pids;
  render(true);
  if(!es){es=new EventSource('/api/owner/stream');es.onmessage=()=>load();es.onerror=()=>{}}
 }
 function shell(){
- app.innerHTML=`<div class="ohead"><div class="row"><div class="brandmark"><img src="/logo.png" alt=""><div class="nm"><h2>${esc(S.shop)}</h2><div class="tag">Owner dashboard</div></div></div><div class="tabs" id="tabs"></div><button class="btn ghost sm" id="out">Sign out</button></div></div><div id="oc"></div>`;
+ app.innerHTML=`<div class="ohead"><div class="row"><div class="brandmark"><img src="/logo.png" alt=""><div class="nm"><h2>${esc(S.shop)}</h2><div class="tag">Owner dashboard</div></div></div><div class="tabs" id="tabs"></div><button class="btn ghost sm" id="out">Sign out</button></div></div><div id="pend"></div><div id="oc"></div>`;
+ $('#pend').onclick=onClick;
  $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render()}};
  $('#oc').onclick=onClick;
- $('#out').onclick=async()=>{try{await api('/api/owner/logout','POST',{})}catch(e){}known=null;knownReq=null;showLogin()};
+ $('#out').onclick=async()=>{try{await api('/api/owner/logout','POST',{})}catch(e){}known=null;knownReq=null;knownPend=null;showLogin()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='Owner dashboard'});
 }
 const tableOrders=n=>S.orders.filter(o=>o.table===n);
@@ -344,6 +356,10 @@ function render(dataTick){
  const nNew=live.filter(o=>o.status==='new').length;
  const nReq=(S.requests||[]).length;
  $('#tabs').innerHTML=[['orders','Orders'+(nNew?` (${nNew})`:'')],['tables','Tables'+(nReq?` (${nReq})`:'')],['today','Today'],['qr','QR codes'],['menu','Menu']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+ /* phones waiting to be allowed: shown above every tab, oldest first */
+ const pend=(S.pending||[]).sort((a,b)=>a.at-b.at);
+ $('#pend').innerHTML=pend.map(v=>`<div class="pend"><span><b>Table ${v.table}</b>: a new phone wants to order (${ago(v.at)}). Allow it only if someone is sitting at table ${v.table}.</span>
+  <button class="btn sm ok" data-a="vallow" data-id="${esc(v.id)}">Allow</button><button class="btn sm ghost" data-a="vrefuse" data-id="${esc(v.id)}" data-t="${v.table}">Refuse</button></div>`).join('');
  const oc=$('#oc');
  if(tab==='qr'){if(!dataTick||!$('#qg'))renderQR();return}
  if(tab==='orders'){
@@ -370,7 +386,8 @@ function render(dataTick){
     else{st='Served, waiting to clear';cl='wait';can=true}
    }
    const due=unpaidOf(os);
-   return `<div class="tcell card${os.length?' has':''}"><div class="num">${n}</div><div class="st ${cl}">${st}</div>${os.length?`<div class="small mute">${os.length} order${os.length>1?'s':''} - ${fmt(os.reduce((s,o)=>s+o.total,0))}</div>
+   const code=(S.codes||{})[n];
+   return `<div class="tcell card${os.length||code?' has':''}"><div class="num">${n}</div><div class="st ${cl}">${st}</div>${code?`<div class="tcode">Table code <b>${esc(code)}</b></div>`:''}${os.length?`<div class="small mute">${os.length} order${os.length>1?'s':''} - ${fmt(os.reduce((s,o)=>s+o.total,0))}</div>
    ${due?`<div class="unpaid">Not paid: ${fmt(due)}</div><button class="btn sm ghost" style="margin-top:8px;width:100%" data-a="tpaid" data-t="${n}">Mark all paid</button>`:'<div class="small" style="color:var(--ok);font-weight:700;margin-top:4px">All paid</div>'}
    <button class="btn sm ok" style="margin-top:8px;width:100%" data-a="free" data-t="${n}" data-due="${due}" ${can?'':'disabled'}>Validate and free</button>`:''}</div>`}).join('')}</div>`;
  }
@@ -433,24 +450,17 @@ function renderQR(){
  drawQR();
 }
 function drawGeo(){
- const el=$('#geo');if(!el)return;const g=S.geo||{on:false};
- el.innerHTML=`<h3>Only accept orders from inside the shop</h3>
-  <p class="small mute">Stops guests who took the QR code home (or a photo of it) from ordering. Every phone already loses access when you press "Validate and free" for its table. With this on, a phone must also be within the distance below of the shop to start ordering: guests are asked to allow location once.
-  Needs an https address (it does not work on http://192.168... Wi-Fi addresses, but there guests must be on the shop Wi-Fi anyway).</p>
-  <div class="gr"><b style="color:${g.on?'var(--ok)':'#a2968a'}">${g.on?'ON':'OFF'}</b>
-   <span class="small mute">${g.lat!=null?`Shop location: ${(+g.lat).toFixed(5)}, ${(+g.lng).toFixed(5)}`:'Shop location not set'}</span></div>
-  <div class="gr"><button class="btn sm ghost" data-g="here">Set shop location to where I am now</button>
-   <label class="small">Distance (m) <input class="qin" id="grad" type="number" min="30" max="2000" value="${g.radius||120}"></label>
-   <button class="btn sm ${g.on?'ghost':''}" data-g="${g.on?'off':'on'}">${g.on?'Turn off':'Turn on'}</button></div>
-  ${g.fromEnv?'<p class="small mute">These settings come from the SHOP_LOCATION environment variable.</p>':'<p class="small mute">On the free plan this setting is lost when the service sleeps. To keep it, set SHOP_LOCATION (e.g. 36.75000,3.05000) and SHOP_RADIUS_M in Render.</p>'}`;
- el.onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;const radius=+$('#grad').value||120;b.disabled=true;
-  try{
-   if(b.dataset.g==='here'){
-    const c=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{enableHighAccuracy:true,timeout:20000}):no(new Error('This browser has no location')));
-    await api('/api/owner/geo','POST',{on:!!(S.geo&&S.geo.on),lat:c.latitude,lng:c.longitude,radius});toast('Shop location saved (accuracy about '+Math.round(c.accuracy)+' m)');
-   }else{await api('/api/owner/geo','POST',{on:b.dataset.g==='on',radius});toast(b.dataset.g==='on'?'Only phones inside the shop can order now':'Location check turned off')}
-   S=await api('/api/owner/state');drawGeo();
-  }catch(err){b.disabled=false;toast(err.code===1?'Location permission refused':(err.message||'Could not get the location'))}};
+ const el=$('#geo');if(!el)return;const on=S.approve!==false;
+ el.innerHTML=`<h3>Staff must allow each new phone</h3>
+  <p class="small mute">Stops jokes from people who kept the QR code (or a photo of it) at home. When a phone scans a table's code, guests can look at the menu straight away, but they can only send an order after a waiter taps <b>Allow</b> in the blue bar at the top of this dashboard. If nobody is sitting at that table, tap <b>Refuse</b>.
+  Once one phone at a table is allowed, it shows a 4-digit table code: friends at the same table type it to order without waiting. The code changes every time you press "Validate and free".</p>
+  <div class="gr"><b style="color:${on?'var(--ok)':'#f08a8a'}">${on?'ON (recommended)':'OFF: any phone that scans can order'}</b>
+   <button class="btn sm ${on?'ghost':''}" data-g="${on?'off':'on'}">${on?'Turn off':'Turn on'}</button></div>`;
+ el.onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;
+  if(b.dataset.g==='off'&&!confirm('Turn off? Then anyone with a photo of a QR code can order from home.'))return;
+  b.disabled=true;
+  try{await api('/api/owner/approve','POST',{on:b.dataset.g==='on'});S=await api('/api/owner/state');drawGeo();toast(b.dataset.g==='on'?'New phones now need to be allowed':'Approval turned off')}
+  catch(err){b.disabled=false;toast(err.message)}};
 }
 function chips(){const c=$('#chips');if(!c)return;c.innerHTML=(addrs||[]).map(a=>`<button class="pill" data-u="${esc(a)}">Use ${esc(a)}</button>`).join('')+(location.origin!==base?`<button class="pill" data-u="${esc(location.origin)}">Use ${esc(location.origin)}</button>`:'')}
 let qrSeq=0;
@@ -473,6 +483,8 @@ async function onClick(e){
    if(a==='free'){const due=+b.dataset.due||0;let unpaid=false;
     if(due){if(!confirm('Table '+b.dataset.t+' has NOT paid '+fmt(due)+'.\n\nPress Cancel, then "Mark all paid", if they paid.\nPress OK only if they left without paying (it will be recorded).')){b.disabled=false;return}unpaid=true}
     await api('/api/owner/table/'+b.dataset.t+'/free','POST',{unpaid});toast(unpaid?'Table '+b.dataset.t+' freed, recorded as left without paying':'Table '+b.dataset.t+' is free again')}
+   if(a==='vallow'){await api('/api/owner/visit/'+b.dataset.id+'/allow','POST',{});toast('Phone allowed')}
+   if(a==='vrefuse'){await api('/api/owner/visit/'+b.dataset.id+'/refuse','POST',{});toast('Phone refused')}
    if(a==='paid'){await api('/api/owner/order/'+b.dataset.id+'/paid','POST',{paid:true});toast('Marked as paid')}
    if(a==='tpaid'){await api('/api/owner/table/'+b.dataset.t+'/paid','POST',{});toast('Table '+b.dataset.t+': all paid')}
    if(a==='reject'){if(!confirm('Reject this order from table '+b.dataset.t+'? Use this if nobody is at that table.')){b.disabled=false;return}

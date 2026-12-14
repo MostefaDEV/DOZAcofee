@@ -13,7 +13,7 @@ const MENU = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu.json'), 'utf8
 const MENU_BY_ID = Object.fromEntries(MENU.items.map(i => [i.id, i]));
 
 /* ---------- storage (one JSON file, written atomically) ---------- */
-let db = { tables: {}, orders: [], soldOut: [], pw: null, requests: [], paused: false, visits: [], geo: null };
+let db = { tables: {}, orders: [], soldOut: [], pw: null, requests: [], paused: false, visits: [], approve: true, joinCodes: {} };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) }; } catch (e) { /* first run */ }
 let saveT = null;
 function save() {
@@ -50,37 +50,51 @@ if (process.env.OWNER_PASSWORD) {
   ownerCheck = pw => safeEq(hashPw(pw, db.pw.salt), db.pw.hash);
 }
 /* ---------- guest visits (stop a QR code taken home from ordering) ----------
-   Scanning a table's code starts a "visit" on that phone. Orders, cancels and calls need a
-   live visit. A visit ends when the owner frees the table, when the table gets a new code,
-   after VISIT_IDLE without activity (if it has no open orders) or after VISIT_MAX in total.
-   Optionally (owner dashboard or SHOP_LOCATION env) a visit can only start inside the shop. */
+   Scanning a table's code starts a "visit" on that phone. A new visit can look at the menu and
+   fill its cart, but it can only send orders or call the staff once it is allowed:
+   - a waiter taps "Allow" for it on the owner dashboard (staff can see whether someone is
+     really sitting at that table, so a joke from home is simply refused), or
+   - the guest types the table code shown on a phone already allowed at that table (friends
+     sitting together). The code is 4 digits, changes each time the table is freed, and wrong
+     guesses are limited, so it cannot be found from home.
+   A visit ends when the owner frees the table, refuses the phone or makes a new QR code for the
+   table, after VISIT_IDLE without activity (if it has no open orders) or after VISIT_MAX in total.
+   The owner can switch approval off (then every scan may order, as before). */
 const VISIT_IDLE = (Number(process.env.VISIT_IDLE_MINUTES) || 120) * 60000;
 const VISIT_MAX = (Number(process.env.VISIT_MAX_HOURS) || 6) * 3600000;
-const visitHits = new Map(); // table -> [timestamps]
-function envGeo() {
-  const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(process.env.SHOP_LOCATION || '');
-  return m ? { on: true, lat: Number(m[1]), lng: Number(m[2]), radius: Number(process.env.SHOP_RADIUS_M) || 120 } : null;
+const PENDING_MAX = 30 * 60000;      // an unanswered phone gives up after 30 min
+const visitHits = new Map();         // table -> [timestamps]
+const codeFails = new Map();         // table -> [timestamps of wrong table codes]
+const approveOn = () => db.approve !== false;
+const joinCode = n => db.joinCodes[n] || (db.joinCodes[n] = String(crypto.randomInt(0, 10000)).padStart(4, '0'));
+function endVisits(n) {
+  const now = Date.now(); db.visits.forEach(v => { if (v.table === Number(n) && !v.endedAt) v.endedAt = now; });
+  delete db.joinCodes[Number(n)]; codeFails.delete(String(n));
 }
-const geoCfg = () => db.geo || envGeo() || { on: false, lat: null, lng: null, radius: 120 };
-function distM(a, b, c, d) {
-  const R = 6371000, r = x => x * Math.PI / 180, dLa = r(c - a), dLo = r(d - b);
-  const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dLo / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-function endVisits(n) { const now = Date.now(); db.visits.forEach(v => { if (v.table === Number(n) && !v.endedAt) v.endedAt = now; }); }
 function liveVisit(id, n) {
   const v = id && db.visits.find(x => x.id === id && x.table === Number(n));
   if (!v || v.endedAt) return null;
   const now = Date.now(), busy = db.orders.some(o => o.visit === v.id && o.status !== 'closed' && o.status !== 'cancelled');
-  if (now - v.startedAt > VISIT_MAX || (!busy && now - v.lastAt > VISIT_IDLE)) { v.endedAt = now; save(); return null; }
+  if (now - v.startedAt > VISIT_MAX || (!busy && now - v.lastAt > VISIT_IDLE) || (!v.ok && now - v.startedAt > PENDING_MAX)) {
+    v.endedAt = now; save(); return null;
+  }
   return v;
 }
 function needVisit(body, n) {
   const v = liveVisit(String(body.visit || ''), n);
   if (!v) throw new HttpErr(403, 'VISIT_ENDED');
+  if (!v.ok) throw new HttpErr(403, 'NOT_ALLOWED');
   v.lastAt = Date.now();
   return v;
 }
+/* true when the code is right; throws when this table has had too many wrong codes */
+function checkCode(n, code) {
+  const now = Date.now(), f = (codeFails.get(n) || []).filter(t => now - t < 600000);
+  if (f.length >= 6) throw new HttpErr(429, 'TOO_MANY_CODES');
+  if (db.joinCodes[Number(n)] && safeEq(String(code), db.joinCodes[Number(n)])) return true;
+  f.push(now); codeFails.set(n, f); return false;
+}
+const visitState = v => ({ visit: v.id, ok: !!v.ok, code: v.ok ? joinCode(v.table) : null });
 
 function safeEq(a, b) { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); }
 save();
@@ -201,28 +215,34 @@ async function handle(req, res) {
     const n = tableByToken(mm[1]);
     if (!n) return json(res, 404, { error: 'invalid code' });
     const v = liveVisit(String(url.searchParams.get('visit') || ''), n);
-    return json(res, 200, { table: Number(n), soldOut: db.soldOut, paused: !!db.paused, geo: !!geoCfg().on, visit: !!v,
-      orders: v ? openOrders(n).map(publicOrder) : [],
-      requests: v ? db.requests.filter(r => r.table === Number(n) && !r.done).map(r => r.kind) : [] });
+    const ok = !!(v && v.ok), vid = String(url.searchParams.get('visit') || '');
+    const refused = !v && !!vid && db.visits.some(x => x.id === vid && x.table === Number(n) && x.refused);
+    return json(res, 200, { table: Number(n), soldOut: db.soldOut, paused: !!db.paused, visit: !!v, ok, refused, code: ok ? joinCode(n) : null,
+      orders: ok ? openOrders(n).map(publicOrder) : [],
+      requests: ok ? db.requests.filter(r => r.table === Number(n) && !r.done).map(r => r.kind) : [] });
   }
   if (m === 'POST' && p === '/api/visit') {
     const body = await readBody(req);
     const n = tableByToken(String(body.token || ''));
     if (!n) throw new HttpErr(404, 'This QR code is not valid.');
+    const code = String(body.code || '').replace(/\D/g, '').slice(0, 4);
     const cur = liveVisit(String(body.visit || ''), n);
-    if (cur) { cur.lastAt = Date.now(); return json(res, 200, { visit: cur.id }); }
-    const g = geoCfg();
-    if (g.on && g.lat != null) {
-      const lat = Number(body.lat), lng = Number(body.lng), acc = Math.max(0, Number(body.acc) || 0);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng) || body.lat == null) throw new HttpErr(403, 'LOCATION_NEEDED');
-      if (distM(lat, lng, g.lat, g.lng) > g.radius + Math.min(acc, 150)) throw new HttpErr(403, 'TOO_FAR');
+    if (cur) {
+      cur.lastAt = Date.now();
+      if (!cur.ok && code) {
+        if (!checkCode(n, code)) throw new HttpErr(403, 'BAD_CODE');
+        cur.ok = true; cur.by = 'code'; save(); broadcast('change');
+      }
+      return json(res, 200, visitState(cur));
     }
+    if (code && !checkCode(n, code)) throw new HttpErr(403, 'BAD_CODE');
     const now = Date.now(), hits = (visitHits.get(n) || []).filter(t => now - t < 600000);
     if (hits.length >= 15) throw new HttpErr(429, 'Too many phones on this table. Please ask the staff.');
     hits.push(now); visitHits.set(n, hits);
-    const v = { id: 'v' + crypto.randomBytes(8).toString('hex'), table: Number(n), startedAt: now, lastAt: now, endedAt: 0 };
-    db.visits.push(v); save();
-    return json(res, 200, { visit: v.id });
+    const v = { id: 'v' + crypto.randomBytes(8).toString('hex'), table: Number(n), startedAt: now, lastAt: now, endedAt: 0,
+      ok: !approveOn() || !!code, by: !approveOn() ? 'auto' : code ? 'code' : '' };
+    db.visits.push(v); save(); broadcast(v.ok ? 'change' : 'visit');
+    return json(res, 200, visitState(v));
   }
   if (m === 'POST' && p === '/api/order') {
     const body = await readBody(req);
@@ -294,14 +314,15 @@ async function handle(req, res) {
     if (m === 'GET' && p === '/api/owner/state') {
       const today = dayKey(Date.now());
       const done = db.orders.filter(o => o.status !== 'cancelled' && dayKey(o.createdAt) === today);
-      const g = geoCfg();
       const sold = {};
       for (const o of done) for (const i of o.items) sold[i.name] = (sold[i.name] || 0) + i.qty;
       return json(res, 200, {
         shop: MENU.shop, currency: MENU.currency, currencyAfter: !!MENU.currencyAfter, locale: MENU.locale || 'en-US',
         menu: MENU.items, soldOut: db.soldOut, paused: !!db.paused,
         orders: db.orders.filter(isLive).map(o => ({ ...o, pay: o.pay || 'later', paid: !!o.paid })),
-        geo: { ...g, fromEnv: !db.geo && !!envGeo() },
+        approve: approveOn(),
+        pending: db.visits.filter(v => !v.ok && liveVisit(v.id, v.table)).map(v => ({ id: v.id, table: v.table, at: v.startedAt })),
+        codes: Object.fromEntries(Object.keys(db.tables).filter(n => db.visits.some(v => v.table === Number(n) && v.ok && !v.endedAt) && db.joinCodes[n]).map(n => [n, db.joinCodes[n]])),
         requests: db.requests.filter(r => !r.done),
         tables: Object.keys(db.tables).map(n => ({ n: Number(n), token: db.tables[n] })),
         today: {
@@ -364,14 +385,17 @@ async function handle(req, res) {
       endVisits(mm[1]);
       save(); broadcast('change'); return json(res, 200, { ok: true });
     }
-    if (m === 'POST' && p === '/api/owner/geo') {
+    if (m === 'POST' && (mm = /^\/api\/owner\/visit\/(v[0-9a-f]+)\/(allow|refuse)$/.exec(p))) {
+      const v = db.visits.find(x => x.id === mm[1]);
+      if (!v || !liveVisit(v.id, v.table)) throw new HttpErr(404, 'That phone already left.');
+      if (mm[2] === 'allow') { v.ok = true; v.by = 'staff'; joinCode(v.table); }
+      else { v.endedAt = Date.now(); v.refused = true; }
+      save(); broadcast('change'); return json(res, 200, { ok: true });
+    }
+    if (m === 'POST' && p === '/api/owner/approve') {
       const body = await readBody(req);
-      if (body.reset) { db.geo = null; save(); return json(res, 200, { ok: true }); }
-      const cur = geoCfg(), lat = body.lat != null ? Number(body.lat) : cur.lat, lng = body.lng != null ? Number(body.lng) : cur.lng;
-      const radius = Math.min(Math.max(Number(body.radius) || cur.radius || 120, 30), 2000);
-      if (body.on && (!Number.isFinite(lat) || !Number.isFinite(lng) || lat == null || Math.abs(lat) > 90 || Math.abs(lng) > 180))
-        throw new HttpErr(400, 'Set the shop location first.');
-      db.geo = { on: !!body.on, lat: Number.isFinite(lat) ? lat : null, lng: Number.isFinite(lng) ? lng : null, radius };
+      db.approve = !!body.on;
+      if (!db.approve) db.visits.forEach(v => { if (!v.endedAt && !v.ok) { v.ok = true; v.by = 'auto'; } });
       save(); broadcast('change'); return json(res, 200, { ok: true });
     }
     if (m === 'POST' && (mm = /^\/api\/owner\/table\/(\d+)\/regenerate$/.exec(p))) {
